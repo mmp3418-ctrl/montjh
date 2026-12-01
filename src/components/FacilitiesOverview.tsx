@@ -21,19 +21,19 @@ const FacilitiesOverview: FC = () => {
 
   return (
     <section id="about" className="section-pad relative overflow-hidden">
-      <div className="pointer-events-none absolute -start-24 top-10 h-72 w-72 rounded-full bg-brand/12 blur-3xl" />
-      <div className="pointer-events-none absolute -end-16 bottom-0 h-64 w-64 rounded-full bg-sky/12 blur-3xl" />
+      <div className="pointer-events-none absolute -start-24 top-10 h-72 w-72 rounded-full bg-brand-mid/25 blur-3xl" />
+      <div className="pointer-events-none absolute -end-16 bottom-0 h-64 w-64 rounded-full bg-sky/14 blur-3xl" />
 
       <div className="container-site relative">
         <article className="overview-card glass overflow-hidden rounded-[1.75rem] border border-[var(--glass-border)]">
-          <div className="relative border-b border-[var(--glass-border)] bg-gradient-to-br from-brand/16 via-transparent to-sky/12 px-6 py-5 sm:px-8 sm:py-7">
+          <div className="relative border-b border-white/10 bg-green-gradient px-6 py-5 sm:px-8 sm:py-7">
             <p
-              className="font-display text-xs font-semibold tracking-[0.18em] text-brand uppercase sm:text-sm"
+              className="font-display text-xs font-semibold tracking-[0.18em] text-sky uppercase sm:text-sm"
               dir="ltr"
             >
               {BRAND_NAME}
             </p>
-            <h2 className="mt-3 max-w-4xl text-balance text-2xl font-extrabold leading-tight tracking-tight text-[var(--text-primary)] sm:text-3xl md:text-4xl">
+            <h2 className="mt-3 max-w-4xl text-balance text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl md:text-4xl">
               {heading}
             </h2>
           </div>

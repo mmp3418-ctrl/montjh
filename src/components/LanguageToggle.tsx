@@ -14,7 +14,7 @@ const LanguageToggle: FC<LanguageToggleProps> = ({ className = '' }) => {
       onClick={toggleLanguage}
       aria-label={t.a11y.toggleLanguage}
       title={t.a11y.toggleLanguage}
-      className={`nav-control touch-target inline-flex h-11 min-w-11 items-center justify-center rounded-xl px-3 font-display text-xs font-bold tracking-wide text-[var(--text-primary)] transition hover:border-[var(--glass-border-hover)] hover:text-brand ${className}`}
+      className={`nav-control touch-target inline-flex h-11 min-w-11 items-center justify-center rounded-xl px-3 font-display text-xs font-bold tracking-wide text-[var(--text-primary)] transition hover:border-[var(--glass-border-hover)] hover:text-sky ${className}`}
     >
       {language === 'ar' ? 'EN' : 'ع'}
     </button>

@@ -20,7 +20,7 @@ const ThemeToggle: FC<ThemeToggleProps> = ({ className = '' }) => {
       title={t.a11y.toggleTheme}
       className={`nav-control touch-target inline-flex h-11 w-11 items-center justify-center rounded-xl text-[var(--text-primary)] transition hover:border-[var(--glass-border-hover)] ${className}`}
     >
-      {isDark ? <Sun size={18} className="text-sky" /> : <Moon size={18} className="text-brand" />}
+      {isDark ? <Sun size={18} className="text-sky" /> : <Moon size={18} className="text-navy" />}
     </button>
   )
 }

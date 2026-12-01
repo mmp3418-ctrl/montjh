@@ -38,7 +38,7 @@ const AdminLogin: FC = () => {
 
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-page px-4 py-10 text-primary">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(35,61,39,0.16),transparent_42%),radial-gradient(ellipse_at_bottom_left,rgba(18,16,61,0.18),transparent_45%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(47,82,52,0.35),transparent_44%),radial-gradient(ellipse_at_bottom_left,rgba(122,188,224,0.16),transparent_46%)]" />
       <div className="absolute end-4 top-4 z-10 flex items-center gap-2">
         <LanguageToggle />
         <ThemeToggle />
@@ -51,7 +51,7 @@ const AdminLogin: FC = () => {
         className="glass relative z-10 w-full max-w-md rounded-3xl p-6 sm:p-8"
       >
         <div className="mb-6 text-center">
-          <p className="font-display text-sm font-semibold tracking-wide text-brand" dir="ltr">
+          <p className="font-display text-sm font-semibold tracking-wide text-sky" dir="ltr">
             {BRAND_NAME}
           </p>
           <h1 className="mt-2 text-2xl font-extrabold text-[var(--text-primary)]">
@@ -72,7 +72,7 @@ const AdminLogin: FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               dir="ltr"
-              className="w-full min-h-12 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-sm outline-none focus:border-[var(--glass-border-hover)] focus:ring-2 focus:ring-brand/25"
+              className="w-full min-h-12 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-sm outline-none focus:border-[var(--glass-border-hover)] focus:ring-2 focus:ring-sky/35"
             />
           </label>
 
@@ -87,7 +87,7 @@ const AdminLogin: FC = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               dir="ltr"
-              className="w-full min-h-12 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-sm outline-none focus:border-[var(--glass-border-hover)] focus:ring-2 focus:ring-brand/25"
+              className="w-full min-h-12 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-sm outline-none focus:border-[var(--glass-border-hover)] focus:ring-2 focus:ring-sky/35"
             />
           </label>
         </div>
@@ -101,7 +101,7 @@ const AdminLogin: FC = () => {
         <button
           type="submit"
           disabled={submitting || loading}
-          className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-brand-gradient px-5 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-70"
+          className="mt-6 inline-flex min-h-12 w-full items-center justify-center btn-primary rounded-xl px-5 text-sm font-bold transition hover:brightness-110 disabled:opacity-70"
         >
           {submitting ? dict.signingIn : dict.signIn}
         </button>

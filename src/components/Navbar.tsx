@@ -46,7 +46,7 @@ const Navbar: FC = () => {
               <li key={item.id}>
                 <a
                   href={item.href}
-                  className="rounded-xl px-2.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--glass-bg)] hover:text-brand 2xl:px-3.5"
+                  className="rounded-xl px-2.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--glass-bg)] hover:text-sky 2xl:px-3.5"
                 >
                   {t.nav[item.labelKey]}
                 </a>
@@ -62,7 +62,7 @@ const Navbar: FC = () => {
 
             <a
               href="#contact"
-              className="hidden min-h-11 items-center rounded-xl bg-brand-gradient px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(35,61,39,0.25)] transition hover:brightness-110 lg:inline-flex"
+              className="btn-primary hidden min-h-11 items-center rounded-xl px-4 py-2.5 text-sm font-bold lg:inline-flex"
             >
               {t.nav.cta}
             </a>
@@ -115,7 +115,7 @@ const Navbar: FC = () => {
                     <a
                       href={item.href}
                       onClick={closeMenu}
-                      className="flex min-h-14 items-center rounded-2xl px-4 text-base font-semibold text-[var(--text-primary)] transition hover:bg-[var(--glass-bg)] hover:text-brand"
+                      className="flex min-h-14 items-center rounded-2xl px-4 text-base font-semibold text-[var(--text-primary)] transition hover:bg-[var(--glass-bg)] hover:text-sky"
                     >
                       {t.nav[item.labelKey]}
                     </a>
@@ -126,7 +126,7 @@ const Navbar: FC = () => {
               <a
                 href="#contact"
                 onClick={closeMenu}
-                className="mt-auto flex min-h-14 items-center justify-center rounded-2xl bg-brand-gradient text-sm font-bold text-white"
+                className="btn-primary mt-auto flex min-h-14 items-center justify-center rounded-2xl text-sm font-bold"
               >
                 {t.nav.cta}
               </a>

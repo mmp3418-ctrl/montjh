@@ -26,12 +26,12 @@ const FacilityCard: FC<FacilityCardProps> = ({
   return (
     <article className="facility-card group relative flex h-full flex-col rounded-2xl p-5 sm:p-6 md:p-7">
       <div
-        className="pointer-events-none absolute -end-10 -top-10 h-36 w-36 rounded-full bg-brand/15 blur-3xl transition-[opacity,transform] duration-[var(--motion-duration)] ease-[var(--motion-smooth)] group-hover:scale-110 group-hover:opacity-100 group-focus-within:opacity-100"
+        className="pointer-events-none absolute -end-10 -top-10 h-36 w-36 rounded-full bg-sky/15 blur-3xl transition-[opacity,transform] duration-[var(--motion-duration)] ease-[var(--motion-smooth)] group-hover:scale-110 group-hover:opacity-100 group-focus-within:opacity-100"
         aria-hidden="true"
       />
 
       <div className="relative mb-5 flex items-center gap-3.5">
-        <div className="card-icon inline-flex shrink-0 rounded-2xl bg-brand-gradient p-3.5 text-white shadow-[0_10px_28px_rgba(35,61,39,0.35)]">
+        <div className="card-icon icon-chip inline-flex shrink-0 rounded-2xl p-3.5">
           <ServiceIcon name={item.icon_name} className="h-6 w-6" />
         </div>
         {showIndex && typeof index === 'number' ? (

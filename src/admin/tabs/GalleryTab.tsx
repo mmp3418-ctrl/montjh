@@ -100,7 +100,7 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
         <p className="text-sm text-[var(--text-secondary)]">
           {items.length} {dict.tabs.gallery}
         </p>
-        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-brand-gradient px-4 text-sm font-bold text-white">
+        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 btn-primary rounded-xl px-4 text-sm font-bold ">
           <ImagePlus size={16} />
           {uploading ? dict.uploading : dict.upload}
           <input

@@ -1,25 +1,27 @@
 @import 'tailwindcss';
 
 /*
-  Brand palette:
-  - Primary (Forest Green): #233d27
-  - Secondary (Deep Navy):  #12103d
-  - Secondary (Sky Blue):   #7abce0
+  Brand system:
+  - Primary Forest Green #233d27 → surfaces, gradients, identity
+  - Secondary Sky #7abce0 + Navy #12103d → buttons, icons, interactive accents
 */
 @theme {
   --color-brand: #233d27;
-  --color-brand-hover: #2d4e32;
+  --color-brand-deep: #162819;
+  --color-brand-mid: #2f5234;
+  --color-brand-hover: #2f5234;
   --color-brand-light: #3f6345;
-  --color-brand-dark: #18291b;
+  --color-brand-dark: #162819;
+  --color-brand-soft: #f2f7f3;
   --color-sky: #7abce0;
   --color-sky-soft: #a9d6ec;
+  --color-sky-deep: #5aa8d0;
   --color-navy: #12103d;
   --color-navy-soft: #1c1a52;
   --color-navy-deep: #0a0924;
-  /* Legacy aliases → forest green primary */
-  --color-cyan: #233d27;
-  --color-teal: #2d4e32;
-  --color-blue-deep: #18291b;
+  --color-cyan: #7abce0;
+  --color-teal: #2f5234;
+  --color-blue-deep: #12103d;
   --font-arabic: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
   --font-display: 'Outfit', 'Cairo', sans-serif;
 }
@@ -27,30 +29,43 @@
 @layer base {
   :root,
   html[data-theme='dark'] {
-    --bg-base: #12103d;
-    --bg-elevated: #1c1a52;
-    --bg-deep: #0a0924;
-    --text-primary: #f8fafc;
-    --text-secondary: #d5dbe8;
-    --text-muted: #9aa6bd;
-    --glass-bg: rgb(255 255 255 / 0.045);
+    --bg-base: #162819;
+    --bg-elevated: #1e3022;
+    --bg-deep: #0f1a11;
+    --text-primary: #ffffff;
+    --text-secondary: #e4efe6;
+    --text-muted: #b4c7b8;
+    --glass-bg: rgb(255 255 255 / 0.05);
     --glass-bg-hover: rgb(255 255 255 / 0.09);
-    --glass-border: rgb(255 255 255 / 0.1);
-    --glass-border-hover: rgb(35 61 39 / 0.7);
-    --nav-bg: rgb(18 16 61 / 0.9);
+    --glass-border: rgb(255 255 255 / 0.12);
+    --glass-border-hover: rgb(122 188 224 / 0.55);
+    --nav-bg: rgb(22 40 25 / 0.92);
     --nav-border: rgb(255 255 255 / 0.1);
     --nav-shadow: none;
     --nav-control-bg: rgb(255 255 255 / 0.08);
     --nav-control-border: rgb(255 255 255 / 0.14);
-    --hero-overlay: linear-gradient(180deg, rgb(18 16 61 / 0.55), rgb(10 9 36 / 0.92));
-    --shadow-glass: 0 10px 28px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.18);
+    --page-gradient: linear-gradient(
+      165deg,
+      #162819 0%,
+      #233d27 42%,
+      #1e3022 72%,
+      #162819 100%
+    );
+    --hero-gradient: linear-gradient(
+      145deg,
+      #0f1a11 0%,
+      #162819 28%,
+      #233d27 58%,
+      #2f5234 100%
+    );
+    --shadow-glass: 0 10px 28px rgb(0 0 0 / 0.32), 0 2px 8px rgb(0 0 0 / 0.18);
     --shadow-glass-hover:
-      0 18px 42px rgb(0 0 0 / 0.38), 0 6px 16px rgb(35 61 39 / 0.28);
+      0 18px 42px rgb(0 0 0 / 0.4), 0 6px 16px rgb(122 188 224 / 0.18);
     --card-surface: linear-gradient(
       155deg,
-      rgb(255 255 255 / 0.07) 0%,
-      rgb(255 255 255 / 0.025) 48%,
-      rgb(35 61 39 / 0.1) 100%
+      rgb(47 82 52 / 0.55) 0%,
+      rgb(35 61 39 / 0.72) 48%,
+      rgb(22 40 25 / 0.85) 100%
     );
     --motion-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-duration: 420ms;
@@ -58,30 +73,42 @@
   }
 
   html[data-theme='light'] {
-    --bg-base: #f6f8f6;
-    --bg-elevated: #eef3ef;
-    --bg-deep: #e2eae3;
+    --bg-base: #f2f7f3;
+    --bg-elevated: #e8f0ea;
+    --bg-deep: #dce8df;
     --text-primary: #12103d;
-    --text-secondary: #2c2a55;
-    --text-muted: #5b5a7a;
-    --glass-bg: rgb(255 255 255 / 0.9);
-    --glass-bg-hover: rgb(255 255 255 / 0.97);
-    --glass-border: rgb(210 220 212 / 1);
-    --glass-border-hover: rgb(35 61 39 / 0.48);
-    --nav-bg: rgb(255 255 255 / 0.94);
-    --nav-border: rgb(210 220 212 / 0.92);
+    --text-secondary: #2c3a2f;
+    --text-muted: #5a6b5e;
+    --glass-bg: rgb(255 255 255 / 0.88);
+    --glass-bg-hover: rgb(255 255 255 / 0.96);
+    --glass-border: rgb(205 220 210 / 1);
+    --glass-border-hover: rgb(122 188 224 / 0.65);
+    --nav-bg: rgb(242 247 243 / 0.94);
+    --nav-border: rgb(205 220 210 / 0.95);
     --nav-shadow: 0 1px 2px rgb(18 16 61 / 0.06);
     --nav-control-bg: rgb(255 255 255 / 0.96);
-    --nav-control-border: rgb(210 220 212 / 0.96);
-    --hero-overlay: linear-gradient(180deg, rgb(18 16 61 / 0.5), rgb(18 16 61 / 0.84));
-    --shadow-glass: 0 10px 28px rgb(18 16 61 / 0.06), 0 2px 8px rgb(18 16 61 / 0.04);
+    --nav-control-border: rgb(205 220 210 / 0.96);
+    --page-gradient: linear-gradient(
+      165deg,
+      #f2f7f3 0%,
+      #e8f0ea 45%,
+      #f2f7f3 100%
+    );
+    --hero-gradient: linear-gradient(
+      145deg,
+      #162819 0%,
+      #233d27 40%,
+      #2f5234 78%,
+      #3f6345 100%
+    );
+    --shadow-glass: 0 10px 28px rgb(35 61 39 / 0.08), 0 2px 8px rgb(18 16 61 / 0.04);
     --shadow-glass-hover:
-      0 18px 40px rgb(18 16 61 / 0.1), 0 8px 18px rgb(35 61 39 / 0.14);
+      0 18px 40px rgb(35 61 39 / 0.12), 0 8px 18px rgb(122 188 224 / 0.16);
     --card-surface: linear-gradient(
       155deg,
-      rgb(255 255 255 / 0.97) 0%,
-      rgb(246 248 246 / 0.94) 52%,
-      rgb(35 61 39 / 0.07) 100%
+      rgb(255 255 255 / 0.96) 0%,
+      rgb(242 247 243 / 0.94) 55%,
+      rgb(35 61 39 / 0.06) 100%
     );
     --motion-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-duration: 420ms;
@@ -106,6 +133,8 @@
     overflow-x: hidden;
     font-family: var(--font-arabic);
     background-color: var(--bg-base);
+    background-image: var(--page-gradient);
+    background-attachment: fixed;
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -134,12 +163,12 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--color-brand) 42%, transparent);
-    color: white;
+    background: color-mix(in srgb, var(--color-sky) 45%, transparent);
+    color: var(--color-navy);
   }
 
   :focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--color-brand) 72%, white);
+    outline: 2px solid var(--color-sky);
     outline-offset: 3px;
   }
 }
@@ -150,11 +179,83 @@
   }
 
   .bg-page {
-    background-color: var(--bg-base);
+    background-color: transparent;
   }
 
   .text-primary {
     color: var(--text-primary);
+  }
+
+  /* Forest green identity gradients (surfaces, not CTAs) */
+  .bg-brand-gradient,
+  .bg-green-gradient {
+    background: linear-gradient(135deg, #2f5234 0%, #233d27 48%, #162819 100%);
+  }
+
+  .bg-green-gradient-soft {
+    background: linear-gradient(145deg, #f2f7f3 0%, #e8f0ea 50%, #dce8df 100%);
+  }
+
+  .text-gradient {
+    background: linear-gradient(120deg, #7abce0 0%, #a9d6ec 50%, #7abce0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Interactive: Sky + Navy buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, #a9d6ec 0%, #7abce0 48%, #5aa8d0 100%);
+    color: #12103d;
+    border: 1px solid color-mix(in srgb, #7abce0 70%, white);
+    box-shadow: 0 10px 28px rgb(122 188 224 / 0.35);
+    transition:
+      transform var(--motion-duration) var(--motion-smooth),
+      box-shadow var(--motion-duration) var(--motion-smooth),
+      filter var(--motion-duration) var(--motion-smooth),
+      background var(--motion-duration) var(--motion-smooth);
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.06);
+    box-shadow:
+      0 12px 32px rgb(122 188 224 / 0.45),
+      0 0 0 1px color-mix(in srgb, #12103d 25%, transparent);
+  }
+
+  .btn-secondary {
+    background: linear-gradient(135deg, #1c1a52 0%, #12103d 55%, #0a0924 100%);
+    color: #ffffff;
+    border: 1px solid color-mix(in srgb, #7abce0 55%, transparent);
+    box-shadow: 0 10px 28px rgb(18 16 61 / 0.35);
+    transition:
+      transform var(--motion-duration) var(--motion-smooth),
+      box-shadow var(--motion-duration) var(--motion-smooth),
+      border-color var(--motion-duration) var(--motion-smooth),
+      filter var(--motion-duration) var(--motion-smooth);
+  }
+
+  .btn-secondary:hover {
+    border-color: #7abce0;
+    box-shadow:
+      0 12px 32px rgb(18 16 61 / 0.4),
+      0 0 18px rgb(122 188 224 / 0.28);
+    filter: brightness(1.05);
+  }
+
+  /* Icon chips: navy base + sky accent */
+  .icon-chip {
+    background: linear-gradient(145deg, #1c1a52 0%, #12103d 100%);
+    color: #7abce0;
+    border: 1px solid color-mix(in srgb, #7abce0 35%, transparent);
+    box-shadow: 0 8px 22px rgb(18 16 61 / 0.28);
+  }
+
+  .icon-chip-sky {
+    background: linear-gradient(145deg, #a9d6ec 0%, #7abce0 100%);
+    color: #12103d;
+    border: 1px solid color-mix(in srgb, #7abce0 50%, white);
+    box-shadow: 0 8px 22px rgb(122 188 224 / 0.3);
   }
 
   .glass {
@@ -187,7 +288,7 @@
     inset: 0;
     background: radial-gradient(
       120% 80% at 0% 0%,
-      color-mix(in srgb, var(--color-brand) 18%, transparent),
+      color-mix(in srgb, var(--color-sky) 16%, transparent),
       transparent 55%
     );
     opacity: 0.55;
@@ -214,21 +315,6 @@
   .glass-card:hover .card-icon,
   .glass-card:focus-within .card-icon {
     transform: scale(1.08);
-  }
-
-  .text-gradient {
-    background: linear-gradient(120deg, #3f6345 0%, #233d27 48%, #18291b 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .bg-brand-gradient {
-    background: linear-gradient(135deg, #3f6345 0%, #233d27 48%, #18291b 100%);
-  }
-
-  .bg-brand-gradient:hover {
-    background: linear-gradient(135deg, #4a7350 0%, #2d4e32 48%, #233d27 100%);
   }
 
   .section-pad {
@@ -275,8 +361,8 @@
     border-radius: 9999px;
     background: radial-gradient(
       circle at 50% 45%,
-      color-mix(in srgb, var(--color-brand) 44%, transparent) 0%,
-      color-mix(in srgb, var(--color-sky) 22%, transparent) 42%,
+      color-mix(in srgb, var(--color-sky) 40%, transparent) 0%,
+      color-mix(in srgb, var(--color-brand) 28%, transparent) 45%,
       transparent 72%
     );
     filter: blur(10px);
@@ -286,8 +372,8 @@
   html[data-theme='light'] .brand-logo-glow {
     background: radial-gradient(
       circle at 50% 45%,
-      color-mix(in srgb, var(--color-brand) 38%, white) 0%,
-      color-mix(in srgb, var(--color-sky) 20%, transparent) 45%,
+      color-mix(in srgb, var(--color-sky) 42%, white) 0%,
+      color-mix(in srgb, var(--color-brand) 22%, transparent) 48%,
       transparent 74%
     );
     opacity: 0.88;
@@ -300,11 +386,11 @@
     align-items: center;
     justify-content: center;
     border-radius: 9999px;
-    border: 1px solid color-mix(in srgb, var(--color-brand) 42%, var(--glass-border));
+    border: 1px solid color-mix(in srgb, var(--color-sky) 40%, var(--glass-border));
     background: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
     box-shadow:
       0 0 0 1px color-mix(in srgb, white 8%, transparent),
-      0 6px 18px color-mix(in srgb, var(--color-brand) 18%, transparent);
+      0 6px 18px color-mix(in srgb, var(--color-sky) 18%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
@@ -356,7 +442,7 @@
   .gallery-frame:hover,
   .gallery-frame:focus-visible {
     transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--color-brand) 55%, var(--glass-border));
+    border-color: color-mix(in srgb, var(--color-sky) 55%, var(--glass-border));
     box-shadow: var(--shadow-glass-hover);
   }
 
@@ -367,10 +453,10 @@
   }
 
   .gallery-frame.is-active {
-    border-color: var(--color-brand);
+    border-color: var(--color-sky);
     box-shadow:
       var(--shadow-glass-hover),
-      0 0 0 1px color-mix(in srgb, var(--color-brand) 35%, transparent);
+      0 0 0 1px color-mix(in srgb, var(--color-sky) 35%, transparent);
   }
 
   .gallery-nav {
@@ -387,9 +473,9 @@
   .gallery-nav:hover,
   .gallery-nav:focus-visible {
     transform: scale(1.06);
-    border-color: color-mix(in srgb, var(--color-brand) 55%, var(--glass-border));
-    color: var(--color-brand);
-    box-shadow: 0 8px 22px color-mix(in srgb, var(--color-brand) 22%, transparent);
+    border-color: color-mix(in srgb, var(--color-sky) 55%, var(--glass-border));
+    color: var(--color-sky);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--color-sky) 28%, transparent);
   }
 
   .facility-card {
@@ -441,12 +527,7 @@
 
   .facility-card:hover .card-title,
   .facility-card:focus-within .card-title {
-    color: var(--color-brand-light);
-  }
-
-  html[data-theme='light'] .facility-card:hover .card-title,
-  html[data-theme='light'] .facility-card:focus-within .card-title {
-    color: var(--color-brand);
+    color: var(--color-sky);
   }
 
   .overview-card {
@@ -551,7 +632,9 @@ html[dir='ltr'] {
   .gallery-frame,
   .gallery-frame img,
   .gallery-nav,
-  .overview-card {
+  .overview-card,
+  .btn-primary,
+  .btn-secondary {
     transition: none !important;
   }
 

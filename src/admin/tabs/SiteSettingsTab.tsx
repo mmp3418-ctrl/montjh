@@ -298,7 +298,7 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
             )}
           </div>
           <div className="flex flex-col justify-center gap-3">
-            <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-gradient px-4 text-sm font-bold text-white">
+            <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 btn-primary rounded-xl px-4 text-sm font-bold ">
               <ImagePlus size={16} />
               {uploadingLogo ? dict.uploading : dict.upload}
               <input
@@ -341,7 +341,7 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
             )}
           </div>
           <div className="flex flex-col justify-center gap-3">
-            <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-gradient px-4 text-sm font-bold text-white">
+            <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 btn-primary rounded-xl px-4 text-sm font-bold ">
               <ImagePlus size={16} />
               {uploadingHero ? dict.uploading : dict.upload}
               <input
@@ -368,7 +368,7 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
       </section>
 
       <section className="glass rounded-2xl p-5 sm:p-6">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-brand">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-sky">
           {dict.bilingualHint}
         </p>
         <div className="grid gap-4 md:grid-cols-2">
@@ -450,7 +450,7 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
       <button
         type="submit"
         disabled={saving}
-        className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-gradient px-6 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-70"
+        className="inline-flex min-h-12 items-center justify-center btn-primary rounded-xl px-6 text-sm font-bold transition hover:brightness-110 disabled:opacity-70"
       >
         {saving ? dict.saving : dict.save}
       </button>

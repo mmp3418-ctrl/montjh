@@ -57,16 +57,16 @@ const AdminDashboard: FC = () => {
 
   return (
     <div className="relative min-h-dvh overflow-x-hidden bg-page text-primary">
-      <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(35,61,39,0.08),transparent_45%),radial-gradient(ellipse_at_bottom_right,rgba(18,16,61,0.1),transparent_40%)]" />
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(47,82,52,0.28),transparent_48%),radial-gradient(ellipse_at_bottom_right,rgba(122,188,224,0.1),transparent_42%)]" />
 
       <header className="nav-shell sticky top-0 z-40">
         <div className="container-site flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="inline-flex rounded-xl bg-brand-gradient p-2 text-white">
+            <div className="icon-chip inline-flex rounded-xl p-2">
               <LayoutDashboard size={16} />
             </div>
             <div className="min-w-0">
-              <p className="truncate font-display text-sm font-semibold text-brand" dir="ltr">
+              <p className="truncate font-display text-sm font-semibold text-sky" dir="ltr">
                 {BRAND_NAME}
               </p>
               <p className="truncate text-xs text-[var(--text-muted)]">{dict.dashboard}</p>
@@ -108,8 +108,8 @@ const AdminDashboard: FC = () => {
                 onClick={() => setActiveTab(id)}
                 className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition ${
                   active
-                    ? 'bg-brand-gradient text-white shadow-[0_8px_24px_rgba(35,61,39,0.25)]'
-                    : 'glass text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'btn-primary'
+                    : 'glass text-[var(--text-secondary)] hover:text-sky'
                 }`}
               >
                 <Icon size={15} />

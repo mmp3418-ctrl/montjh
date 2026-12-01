@@ -172,7 +172,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-gradient px-4 text-sm font-bold text-white"
+          className="inline-flex min-h-11 items-center gap-2 btn-primary rounded-xl px-4 text-sm font-bold "
         >
           <Plus size={16} />
           {dict.add}
@@ -255,7 +255,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
           <button
             type="submit"
             disabled={saving}
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-gradient px-5 text-sm font-bold text-white disabled:opacity-70"
+            className="mt-5 inline-flex min-h-11 items-center justify-center btn-primary rounded-xl px-5 text-sm font-bold disabled:opacity-70"
           >
             {saving ? dict.saving : dict.save}
           </button>
@@ -271,7 +271,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
               className="glass flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
             >
               <div className="flex min-w-0 items-start gap-3">
-                <div className="inline-flex rounded-xl bg-brand-gradient p-2.5 text-white">
+                <div className="inline-flex rounded-xl icon-chip p-2.5 ">
                   <ServiceIcon name={item.icon_name} className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
@@ -279,7 +279,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
                   <p className="truncate text-sm text-[var(--text-muted)]" dir="ltr">
                     {item.title_en}
                   </p>
-                  <p className="mt-1 text-xs text-brand">
+                  <p className="mt-1 text-xs text-sky">
                     #{item.sort_order} ·{' '}
                     {category === 'service' ? dict.categoryService : dict.categoryRecreation}
                   </p>
@@ -306,7 +306,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
                 <button
                   type="button"
                   onClick={() => openEdit(item)}
-                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-brand/30 bg-brand/10 px-3 text-xs font-semibold text-brand"
+                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-sky/30 bg-sky/10 px-3 text-xs font-semibold text-sky"
                 >
                   <Pencil size={14} /> {dict.edit}
                 </button>

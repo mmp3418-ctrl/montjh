@@ -12,14 +12,14 @@ const Footer: FC = () => {
   const email = settings.email?.trim() || 'info@garden-city.com.ly'
 
   return (
-    <footer className="border-t border-white/10 bg-navy">
+    <footer className="border-t border-white/10 bg-green-gradient">
       <div className="container-site section-pad !py-10 sm:!py-12">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <BrandLogo onDark />
             <a
               href={`mailto:${email}`}
-              className="mt-4 inline-flex items-center gap-2 text-sm text-white/75 transition hover:text-sky"
+              className="mt-4 inline-flex items-center gap-2 text-sm text-white/80 transition hover:text-sky"
               dir="ltr"
             >
               <Mail size={15} className="text-sky" aria-hidden="true" />
@@ -32,7 +32,7 @@ const Footer: FC = () => {
               <li key={item.id}>
                 <a
                   href={item.href}
-                  className="inline-flex min-h-10 items-center text-sm text-white/75 transition hover:text-brand-light"
+                  className="inline-flex min-h-10 items-center text-sm text-white/80 transition hover:text-sky"
                 >
                   {t.nav[item.labelKey]}
                 </a>
@@ -41,7 +41,7 @@ const Footer: FC = () => {
           </ul>
         </div>
 
-        <div className="mt-10 border-t border-white/10 pt-6 text-xs text-white/55">
+        <div className="mt-10 border-t border-white/10 pt-6 text-xs text-white/60">
           <p dir="ltr">
             © {year} {BRAND_NAME} {t.footer.rights}
           </p>

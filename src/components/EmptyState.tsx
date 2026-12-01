@@ -20,7 +20,7 @@ const EmptyState: FC<EmptyStateProps> = ({
         compact ? 'min-h-40 gap-2 p-5' : 'min-h-52 gap-3 p-8'
       } ${className}`}
     >
-      <div className="card-icon relative z-[1] flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/12 text-brand">
+      <div className="card-icon icon-chip relative z-[1] flex h-12 w-12 items-center justify-center rounded-2xl">
         {icon ?? <Inbox size={22} aria-hidden="true" />}
       </div>
       <p className="relative z-[1] max-w-sm text-sm text-[var(--text-muted)]">{message}</p>
