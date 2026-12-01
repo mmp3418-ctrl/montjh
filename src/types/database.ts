@@ -55,6 +55,8 @@ export interface GalleryItem {
   title_en: string | null
   category_ar: string | null
   category_en: string | null
+  /** Preferred single category column on public.gallery */
+  category?: string | null
   image_url: string | null
   created_at: string
 }

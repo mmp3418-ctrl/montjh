@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 /** Canonical project — used when env is missing or still a paste placeholder. */
-const FALLBACK_URL = 'https://tmwyfskcznbwxdfsnvat.supabase.co'
+const FALLBACK_URL = 'https://tmwyfiskcznbwxdlfsvat.supabase.co'
 const FALLBACK_PUBLISHABLE_KEY = 'sb_publishable_0xhNbRPzH1NbQfTSA89-uA_MrYnOHfq'
 
 function readEnv(name: string): string | undefined {
@@ -14,6 +14,10 @@ function readEnv(name: string): string | undefined {
 function resolveUrl(raw: string | undefined): string {
   if (!raw) return FALLBACK_URL
   if (/PASTE_YOUR_SUPABASE_URL_HERE|YOUR_PROJECT\.supabase\.co/i.test(raw)) {
+    return FALLBACK_URL
+  }
+  // Migrate any stale previous project host to the current one
+  if (/tmwyfskcznbwxdfsnvat\.supabase\.co/i.test(raw)) {
     return FALLBACK_URL
   }
   return raw.replace(/\/+$/, '')
@@ -42,7 +46,7 @@ export const SUPABASE_ANON_KEY = resolveKey(
     readEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'),
 )
 
-/** Always true when fallbacks are present — used to suppress env warning UI. */
+/** Always true when fallbacks are present — suppresses missing-env UI. */
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
 
 export const supabase: SupabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -58,8 +62,9 @@ export const supabase: SupabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON
   },
 })
 
-/** Canonical public media bucket used by admin uploads. */
+/** Preferred public media bucket; `gallery` is tried as a fallback. */
 export const MEDIA_BUCKET = 'images'
+export const MEDIA_BUCKET_FALLBACK = 'gallery'
 
 /** Legacy bucket name — kept for deleting older public URLs. */
 export const LEGACY_MEDIA_BUCKET = 'media'

@@ -9,7 +9,6 @@ export interface AdminDictionary {
   signIn: string
   signingIn: string
   logout: string
-  viewLive: string
   dashboard: string
   tabs: {
     site: string
@@ -24,6 +23,9 @@ export interface AdminDictionary {
   loading: string
   upload: string
   uploading: string
+  uploadDropHint: string
+  uploadDropSubhint: string
+  galleryCountLabel: string
   remove: string
   add: string
   edit: string
@@ -59,7 +61,6 @@ const ar: AdminDictionary = {
   signIn: 'تسجيل الدخول',
   signingIn: 'جارٍ الدخول...',
   logout: 'تسجيل الخروج',
-  viewLive: 'عرض الموقع',
   dashboard: 'لوحة التحكم',
   tabs: {
     site: 'تعريف الموقع والخلفيات',
@@ -74,6 +75,9 @@ const ar: AdminDictionary = {
   loading: 'جارٍ التحميل...',
   upload: 'رفع صورة',
   uploading: 'جارٍ الرفع...',
+  uploadDropHint: 'اضغط لاختيار الصور أو أفلت الملفات هنا',
+  uploadDropSubhint: 'يدعم اختيار عدة صور دفعة واحدة',
+  galleryCountLabel: 'صور المعرض',
   remove: 'إزالة',
   add: 'إضافة',
   edit: 'تعديل',
@@ -109,7 +113,6 @@ const en: AdminDictionary = {
   signIn: 'Sign In',
   signingIn: 'Signing in...',
   logout: 'Logout',
-  viewLive: 'View Live Website',
   dashboard: 'Admin Dashboard',
   tabs: {
     site: 'Site Settings & Hero',
@@ -124,6 +127,9 @@ const en: AdminDictionary = {
   loading: 'Loading...',
   upload: 'Upload Image',
   uploading: 'Uploading...',
+  uploadDropHint: 'Click to choose images or drop files here',
+  uploadDropSubhint: 'Multiple images are supported',
+  galleryCountLabel: 'gallery photos',
   remove: 'Remove',
   add: 'Add',
   edit: 'Edit',

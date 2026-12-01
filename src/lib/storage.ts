@@ -1,6 +1,7 @@
 import {
   LEGACY_MEDIA_BUCKET,
   MEDIA_BUCKET,
+  MEDIA_BUCKET_FALLBACK,
   SUPABASE_URL,
   supabase,
 } from './supabase'
@@ -14,6 +15,8 @@ const ALLOWED_IMAGE_TYPES = new Set([
   'image/svg+xml',
   'image/avif',
 ])
+
+const UPLOAD_BUCKETS = [MEDIA_BUCKET, MEDIA_BUCKET_FALLBACK] as const
 
 function inferContentType(file: File): string {
   if (file.type && file.type.startsWith('image/')) return file.type
@@ -43,14 +46,32 @@ function formatStorageError(error: { message?: string; name?: string; statusCode
   return parts.join(' ') || 'Upload failed'
 }
 
+async function uploadToBucket(
+  bucket: string,
+  path: string,
+  file: File,
+  contentType: string,
+): Promise<{ path: string } | { error: string }> {
+  const { data, error } = await supabase.storage.from(bucket).upload(path, file, {
+    cacheControl: '3600',
+    upsert: true,
+    contentType,
+  })
+
+  if (error) {
+    return { error: formatStorageError(error) }
+  }
+
+  return { path: data?.path || path }
+}
+
 /**
- * Upload an image to the public `images` bucket and return its public URL.
- * Awaits storage upload fully before returning so callers can persist the URL.
+ * Upload an image to Storage (`images`, then `gallery` fallback) and return its public URL.
  */
 export async function uploadMediaFile(
   folder: string,
   file: File,
-): Promise<{ publicUrl: string; path: string }> {
+): Promise<{ publicUrl: string; path: string; bucket: string }> {
   if (!file || file.size <= 0) {
     throw new Error('No file selected or file is empty.')
   }
@@ -61,36 +82,30 @@ export async function uploadMediaFile(
   }
 
   const path = buildMediaPath(folder, file.name)
+  const errors: string[] = []
 
-  const { data: uploadData, error } = await supabase.storage
-    .from(MEDIA_BUCKET)
-    .upload(path, file, {
-      cacheControl: '3600',
-      upsert: true,
-      contentType,
-    })
+  for (const bucket of UPLOAD_BUCKETS) {
+    const result = await uploadToBucket(bucket, path, file, contentType)
+    if ('error' in result) {
+      errors.push(`${bucket}: ${result.error}`)
+      continue
+    }
 
-  if (error) {
-    const hint =
-      /bucket|not found|404/i.test(error.message)
-        ? ` — Create a public Storage bucket named "${MEDIA_BUCKET}" in Supabase and allow authenticated uploads.`
-        : /policy|permission|row-level|403|401/i.test(error.message)
-          ? ' — Check Storage RLS policies for authenticated INSERT/UPDATE and public SELECT on the images bucket.'
-          : ''
-    throw new Error(`${formatStorageError(error)}${hint}`)
+    const { data } = supabase.storage.from(bucket).getPublicUrl(result.path)
+    const publicUrl = data.publicUrl?.trim()
+    if (!publicUrl) {
+      errors.push(`${bucket}: getPublicUrl returned empty for ${result.path}`)
+      continue
+    }
+
+    return { publicUrl, path: result.path, bucket }
   }
 
-  const storedPath = uploadData?.path || path
-  const { data } = supabase.storage.from(MEDIA_BUCKET).getPublicUrl(storedPath)
-  const publicUrl = data.publicUrl?.trim()
-
-  if (!publicUrl) {
-    throw new Error(
-      `Upload succeeded but getPublicUrl returned empty. Bucket: ${MEDIA_BUCKET}, path: ${storedPath}, project: ${SUPABASE_URL}`,
-    )
-  }
-
-  return { publicUrl, path: storedPath }
+  const hint =
+    ' — Create a public Storage bucket named "images" (or "gallery") and allow anon/authenticated INSERT + public SELECT.'
+  throw new Error(
+    `Upload failed for all buckets (${UPLOAD_BUCKETS.join(', ')}). ${errors.join(' | ')}${hint} Project: ${SUPABASE_URL}`,
+  )
 }
 
 export function extractStoragePathFromPublicUrl(publicUrl: string): {
@@ -101,7 +116,9 @@ export function extractStoragePathFromPublicUrl(publicUrl: string): {
     const url = publicUrl.trim()
     if (!url) return null
 
-    for (const bucket of [MEDIA_BUCKET, LEGACY_MEDIA_BUCKET]) {
+    const buckets = [MEDIA_BUCKET, MEDIA_BUCKET_FALLBACK, LEGACY_MEDIA_BUCKET]
+
+    for (const bucket of buckets) {
       const marker = `/object/public/${bucket}/`
       const idx = url.indexOf(marker)
       if (idx !== -1) {
@@ -112,8 +129,7 @@ export function extractStoragePathFromPublicUrl(publicUrl: string): {
       }
     }
 
-    // Signed URL style fallback
-    for (const bucket of [MEDIA_BUCKET, LEGACY_MEDIA_BUCKET]) {
+    for (const bucket of buckets) {
       const marker = `/object/sign/${bucket}/`
       const idx = url.indexOf(marker)
       if (idx !== -1) {

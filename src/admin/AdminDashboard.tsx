@@ -1,5 +1,4 @@
 import {
-  ExternalLink,
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
@@ -76,15 +75,6 @@ const AdminDashboard: FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <LanguageToggle />
             <ThemeToggle />
-            <a
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--nav-control-border)] bg-[var(--nav-control-bg)] px-3 text-xs font-semibold"
-            >
-              <ExternalLink size={14} />
-              {dict.viewLive}
-            </a>
             <button
               type="button"
               onClick={() => void signOut()}

@@ -18,8 +18,8 @@ const App: FC = () => {
               <Route path="/login" element={<AdminLogin />} />
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/admin/*" element={<AdminDashboard />} />
-              {/* Unknown public paths only — never bounce authenticated admin flows */}
-              <Route path="*" element={<Navigate to="/" replace />} />
+              {/* Keep unknown routes on login instead of swapping admin for the public home */}
+              <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
           </BrowserRouter>
         </AuthProvider>

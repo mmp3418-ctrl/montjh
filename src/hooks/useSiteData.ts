@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { buildSeedAmenities } from '../data/amenities'
 import { seedGallery, seedServices } from '../data/seedContent'
+import { fetchGalleryItems } from '../lib/gallery'
 import { supabase } from '../lib/supabase'
 import type { GalleryItem, ServiceRow, SiteSettings } from '../types'
 import { normalizeServiceCategory, withNormalizedCategory } from '../utils/services'
@@ -19,7 +20,6 @@ interface SiteDataState extends SiteData {
 }
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
-  // Prefer id = 1 (admin canonical row)
   const byId = await supabase.from('site_settings').select('*').eq('id', 1).maybeSingle()
 
   if (!byId.error && byId.data) {
@@ -30,7 +30,6 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
     console.warn('[useSiteData] site_settings id=1:', byId.error.message)
   }
 
-  // Fallback: first available row (legacy databases)
   const first = await supabase
     .from('site_settings')
     .select('*')
@@ -49,14 +48,14 @@ async function fetchSiteData(): Promise<SiteData> {
   const [settings, servicesRes, galleryRes] = await Promise.all([
     fetchSiteSettings(),
     supabase.from('services').select('*').order('sort_order', { ascending: true }),
-    supabase.from('gallery_items').select('*').order('created_at', { ascending: false }),
+    fetchGalleryItems(),
   ])
 
   if (servicesRes.error) {
     console.warn('[useSiteData] services:', servicesRes.error.message)
   }
   if (galleryRes.error) {
-    console.warn('[useSiteData] gallery_items:', galleryRes.error.message)
+    console.warn('[useSiteData] gallery:', galleryRes.error)
   }
 
   let services =
@@ -64,7 +63,6 @@ async function fetchSiteData(): Promise<SiteData> {
       ? (servicesRes.data as ServiceRow[]).map(withNormalizedCategory)
       : seedServices.map(withNormalizedCategory)
 
-  // If DB has rows but no amenities yet, keep catalog visible from seed until synced
   const hasAmenities = services.some(
     (row) => normalizeServiceCategory(row.category) === 'amenity',
   )
@@ -73,9 +71,7 @@ async function fetchSiteData(): Promise<SiteData> {
   }
 
   const gallery =
-    !galleryRes.error && Array.isArray(galleryRes.data) && galleryRes.data.length > 0
-      ? (galleryRes.data as GalleryItem[])
-      : seedGallery
+    !galleryRes.error && galleryRes.items.length > 0 ? galleryRes.items : seedGallery
 
   return { settings, services, gallery }
 }
@@ -95,7 +91,6 @@ export function useSiteData(): SiteDataState {
     setError(null)
     try {
       const next = await fetchSiteData()
-      // Ignore out-of-order responses from rapid realtime/focus refreshes
       if (id !== requestId.current) return
       setData(next)
     } catch (err) {
@@ -116,7 +111,6 @@ export function useSiteData(): SiteDataState {
     void refresh()
   }, [refresh])
 
-  // Live sync from Admin Dashboard
   useEffect(() => {
     const channel = supabase
       .channel(`garden-city-live-${Date.now()}`)
@@ -136,6 +130,13 @@ export function useSiteData(): SiteDataState {
       )
       .on(
         'postgres_changes',
+        { event: '*', schema: 'public', table: 'gallery' },
+        () => {
+          void refresh()
+        },
+      )
+      .on(
+        'postgres_changes',
         { event: '*', schema: 'public', table: 'gallery_items' },
         () => {
           void refresh()
@@ -148,7 +149,6 @@ export function useSiteData(): SiteDataState {
     }
   }, [refresh])
 
-  // Refetch on focus / tab visible
   useEffect(() => {
     const onFocus = (): void => {
       void refresh()
