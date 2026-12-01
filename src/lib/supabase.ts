@@ -1,8 +1,13 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-/** Canonical project — used when env is missing or still a paste placeholder. */
-const FALLBACK_URL = 'https://tmwyfiskcznbwxdlfsvat.supabase.co'
-const FALLBACK_PUBLISHABLE_KEY = 'sb_publishable_0xhNbRPzH1NbQfTSA89-uA_MrYnOHfq'
+/** Canonical project for garden-city.com.ly — used when env is missing/stale. */
+const FALLBACK_URL = 'https://uohojwxeiadqdauycfio.supabase.co'
+const FALLBACK_PUBLISHABLE_KEY = 'sb_publishable_i1zOIw6P9V1EhhItCuyfGg_2KlJSoi1'
+
+const STALE_HOSTS =
+  /tmwyfiskcznbwxdlfsvat\.supabase\.co|tmwyfskcznbwxdfsnvat\.supabase\.co|PASTE_YOUR_SUPABASE_URL_HERE|YOUR_PROJECT\.supabase\.co/i
+
+const STALE_KEYS = /sb_publishable_0xhNbRPzH1NbQfTSA89-uA_MrYnOHfq|your-anon|your-publishable|PASTE_YOUR/i
 
 function readEnv(name: string): string | undefined {
   const value = import.meta.env[name]
@@ -12,28 +17,18 @@ function readEnv(name: string): string | undefined {
 }
 
 function resolveUrl(raw: string | undefined): string {
-  if (!raw) return FALLBACK_URL
-  if (/PASTE_YOUR_SUPABASE_URL_HERE|YOUR_PROJECT\.supabase\.co/i.test(raw)) {
-    return FALLBACK_URL
-  }
-  // Migrate any stale previous project host to the current one
-  if (/tmwyfskcznbwxdfsnvat\.supabase\.co/i.test(raw)) {
-    return FALLBACK_URL
-  }
+  if (!raw || STALE_HOSTS.test(raw)) return FALLBACK_URL
   return raw.replace(/\/+$/, '')
 }
 
 function resolveKey(raw: string | undefined): string {
-  if (!raw) return FALLBACK_PUBLISHABLE_KEY
-  if (/your-anon|your-publishable|PASTE_YOUR/i.test(raw)) {
-    return FALLBACK_PUBLISHABLE_KEY
-  }
+  if (!raw || STALE_KEYS.test(raw)) return FALLBACK_PUBLISHABLE_KEY
   return raw
 }
 
 /**
  * Shared Supabase connection for the public website and admin dashboard.
- * Prefers Vite env vars; falls back to the project URL + publishable key.
+ * Prefers Vite env vars; falls back to the current project URL + publishable key.
  */
 export const SUPABASE_URL = resolveUrl(
   readEnv('VITE_SUPABASE_URL') ?? readEnv('NEXT_PUBLIC_SUPABASE_URL'),
@@ -58,6 +53,7 @@ export const supabase: SupabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON
   global: {
     headers: {
       'Cache-Control': 'no-store',
+      Pragma: 'no-cache',
     },
   },
   realtime: {

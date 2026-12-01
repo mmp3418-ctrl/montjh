@@ -1,23 +1,31 @@
 # Garden City LLC.
 
-Public website for **garden-city.com.ly** — exact Supabase schema sync.
+Public website for **garden-city.com.ly** — connected exclusively to the current Supabase project.
+
+## Connection
+
+```bash
+VITE_SUPABASE_URL=https://uohojwxeiadqdauycfio.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_i1zOIw6P9V1EhhItCuyfGg_2KlJSoi1
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_i1zOIw6P9V1EhhItCuyfGg_2KlJSoi1
+```
+
+Reads use `Cache-Control: no-store`. Realtime listens on `site_settings`, `facilities`, `services`, `gallery_items`, `gallery`, and `management_contacts`.
 
 ## Public pages (only 5)
 
-| Path | Table | Key columns |
-|------|-------|-------------|
-| `/` | `site_settings` | `site_name`, `logo_url`, `hero_*`, `hero_bg_url`, `about_title_*`, `about_text_*` |
-| `/facilities` | `facilities` | active `name_*`, `description_*`, `icon`, `image_url`, `sort_order` |
-| `/services` | `services` | active `title_*`, `description_*`, `icon`, `image_url`, `sort_order` |
-| `/gallery` | `gallery_items` | `title`, `category`, `image_url`, `created_at` DESC |
-| `/contact` | `management_contacts` + `contact_messages` | contacts: `label_*`, `type`, `value`; form: `name`, `email`, `phone`, `subject`, `message` |
+| Path | Source |
+|------|--------|
+| `/` الرئيسية | `site_settings` |
+| `/facilities` المرافق الترفيهية | active `facilities` by `sort_order` |
+| `/services` الخدمات | active `services` by `sort_order` |
+| `/gallery` معرض الصور | `gallery_items` by `created_at` DESC |
+| `/contact` التواصل | active `management_contacts` + form → `contact_messages` |
 
-Empty tables show clean empty states. Realtime on `site_settings`, `facilities`, `services`, `gallery_items`, `gallery`, `management_contacts`.
+Empty tables show clean empty states — no hardcoded/fake content.
 
-## Environment
+Admin: `/login`, `/admin`
 
-```bash
-VITE_SUPABASE_URL=https://tmwyfiskcznbwxdlfsvat.supabase.co
-VITE_SUPABASE_ANON_KEY=sb_publishable_0xhNbRPzH1NbQfTSA89-uA_MrYnOHfq
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_0xhNbRPzH1NbQfTSA89-uA_MrYnOHfq
-```
+## Brand
+
+Forest Green `#233d27` · Sky `#7abce0` · Navy `#12103d` · naming `LLC.`
