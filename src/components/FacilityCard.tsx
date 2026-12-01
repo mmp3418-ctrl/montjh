@@ -31,7 +31,7 @@ const FacilityCard: FC<FacilityCardProps> = ({
       />
 
       <div className="relative mb-5 flex items-center gap-3.5">
-        <div className="card-icon inline-flex shrink-0 rounded-2xl bg-brand-gradient p-3.5 text-white shadow-[0_10px_28px_rgba(22,110,54,0.35)]">
+        <div className="card-icon inline-flex shrink-0 rounded-2xl bg-brand-gradient p-3.5 text-white shadow-[0_10px_28px_rgba(35,61,39,0.35)]">
           <ServiceIcon name={item.icon_name} className="h-6 w-6" />
         </div>
         {showIndex && typeof index === 'number' ? (

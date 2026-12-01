@@ -1,25 +1,25 @@
 @import 'tailwindcss';
 
 /*
-  Brand palette (from logo):
-  - Primary green:  #166E36
-  - Secondary sky:  #75BBE3
-  - Dark navy:      #0B133A
+  Brand palette:
+  - Primary (Forest Green): #233d27
+  - Secondary (Deep Navy):  #12103d
+  - Secondary (Sky Blue):   #7abce0
 */
 @theme {
-  --color-brand: #166e36;
-  --color-brand-hover: #1a8240;
-  --color-brand-light: #2a9150;
-  --color-brand-dark: #0e4a24;
-  --color-sky: #75bbe3;
-  --color-sky-soft: #a8d5ee;
-  --color-navy: #0b133a;
-  --color-navy-soft: #141b4a;
-  --color-navy-deep: #070c24;
-  /* Legacy utility aliases → brand green (text-brand, etc.) */
-  --color-cyan: #166e36;
-  --color-teal: #1a8240;
-  --color-blue-deep: #0e4a24;
+  --color-brand: #233d27;
+  --color-brand-hover: #2d4e32;
+  --color-brand-light: #3f6345;
+  --color-brand-dark: #18291b;
+  --color-sky: #7abce0;
+  --color-sky-soft: #a9d6ec;
+  --color-navy: #12103d;
+  --color-navy-soft: #1c1a52;
+  --color-navy-deep: #0a0924;
+  /* Legacy aliases → forest green primary */
+  --color-cyan: #233d27;
+  --color-teal: #2d4e32;
+  --color-blue-deep: #18291b;
   --font-arabic: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
   --font-display: 'Outfit', 'Cairo', sans-serif;
 }
@@ -27,30 +27,30 @@
 @layer base {
   :root,
   html[data-theme='dark'] {
-    --bg-base: #0b133a;
-    --bg-elevated: #141b4a;
-    --bg-deep: #070c24;
+    --bg-base: #12103d;
+    --bg-elevated: #1c1a52;
+    --bg-deep: #0a0924;
     --text-primary: #f8fafc;
-    --text-secondary: #d4dde8;
-    --text-muted: #9aabbd;
+    --text-secondary: #d5dbe8;
+    --text-muted: #9aa6bd;
     --glass-bg: rgb(255 255 255 / 0.045);
     --glass-bg-hover: rgb(255 255 255 / 0.09);
     --glass-border: rgb(255 255 255 / 0.1);
-    --glass-border-hover: rgb(22 110 54 / 0.65);
-    --nav-bg: rgb(11 19 58 / 0.88);
+    --glass-border-hover: rgb(35 61 39 / 0.7);
+    --nav-bg: rgb(18 16 61 / 0.9);
     --nav-border: rgb(255 255 255 / 0.1);
     --nav-shadow: none;
     --nav-control-bg: rgb(255 255 255 / 0.08);
     --nav-control-border: rgb(255 255 255 / 0.14);
-    --hero-overlay: linear-gradient(180deg, rgb(11 19 58 / 0.55), rgb(7 12 36 / 0.92));
+    --hero-overlay: linear-gradient(180deg, rgb(18 16 61 / 0.55), rgb(10 9 36 / 0.92));
     --shadow-glass: 0 10px 28px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.18);
     --shadow-glass-hover:
-      0 18px 42px rgb(0 0 0 / 0.38), 0 6px 16px rgb(22 110 54 / 0.22);
+      0 18px 42px rgb(0 0 0 / 0.38), 0 6px 16px rgb(35 61 39 / 0.28);
     --card-surface: linear-gradient(
       155deg,
       rgb(255 255 255 / 0.07) 0%,
       rgb(255 255 255 / 0.025) 48%,
-      rgb(22 110 54 / 0.08) 100%
+      rgb(35 61 39 / 0.1) 100%
     );
     --motion-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-duration: 420ms;
@@ -58,30 +58,30 @@
   }
 
   html[data-theme='light'] {
-    --bg-base: #f7faf8;
-    --bg-elevated: #eef6f1;
-    --bg-deep: #e2ece6;
-    --text-primary: #0b133a;
-    --text-secondary: #2a3558;
-    --text-muted: #5a6788;
-    --glass-bg: rgb(255 255 255 / 0.88);
-    --glass-bg-hover: rgb(255 255 255 / 0.96);
-    --glass-border: rgb(210 224 216 / 1);
-    --glass-border-hover: rgb(22 110 54 / 0.45);
-    --nav-bg: rgb(255 255 255 / 0.92);
-    --nav-border: rgb(210 224 216 / 0.9);
-    --nav-shadow: 0 1px 2px rgb(11 19 58 / 0.06);
-    --nav-control-bg: rgb(255 255 255 / 0.95);
-    --nav-control-border: rgb(210 224 216 / 0.95);
-    --hero-overlay: linear-gradient(180deg, rgb(11 19 58 / 0.5), rgb(11 19 58 / 0.82));
-    --shadow-glass: 0 10px 28px rgb(11 19 58 / 0.06), 0 2px 8px rgb(11 19 58 / 0.04);
+    --bg-base: #f6f8f6;
+    --bg-elevated: #eef3ef;
+    --bg-deep: #e2eae3;
+    --text-primary: #12103d;
+    --text-secondary: #2c2a55;
+    --text-muted: #5b5a7a;
+    --glass-bg: rgb(255 255 255 / 0.9);
+    --glass-bg-hover: rgb(255 255 255 / 0.97);
+    --glass-border: rgb(210 220 212 / 1);
+    --glass-border-hover: rgb(35 61 39 / 0.48);
+    --nav-bg: rgb(255 255 255 / 0.94);
+    --nav-border: rgb(210 220 212 / 0.92);
+    --nav-shadow: 0 1px 2px rgb(18 16 61 / 0.06);
+    --nav-control-bg: rgb(255 255 255 / 0.96);
+    --nav-control-border: rgb(210 220 212 / 0.96);
+    --hero-overlay: linear-gradient(180deg, rgb(18 16 61 / 0.5), rgb(18 16 61 / 0.84));
+    --shadow-glass: 0 10px 28px rgb(18 16 61 / 0.06), 0 2px 8px rgb(18 16 61 / 0.04);
     --shadow-glass-hover:
-      0 18px 40px rgb(11 19 58 / 0.1), 0 8px 18px rgb(22 110 54 / 0.14);
+      0 18px 40px rgb(18 16 61 / 0.1), 0 8px 18px rgb(35 61 39 / 0.14);
     --card-surface: linear-gradient(
       155deg,
       rgb(255 255 255 / 0.97) 0%,
-      rgb(247 250 248 / 0.94) 52%,
-      rgb(22 110 54 / 0.07) 100%
+      rgb(246 248 246 / 0.94) 52%,
+      rgb(35 61 39 / 0.07) 100%
     );
     --motion-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-duration: 420ms;
@@ -134,12 +134,12 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--color-brand) 40%, transparent);
+    background: color-mix(in srgb, var(--color-brand) 42%, transparent);
     color: white;
   }
 
   :focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--color-brand) 75%, white);
+    outline: 2px solid color-mix(in srgb, var(--color-brand) 72%, white);
     outline-offset: 3px;
   }
 }
@@ -187,7 +187,7 @@
     inset: 0;
     background: radial-gradient(
       120% 80% at 0% 0%,
-      color-mix(in srgb, var(--color-brand) 16%, transparent),
+      color-mix(in srgb, var(--color-brand) 18%, transparent),
       transparent 55%
     );
     opacity: 0.55;
@@ -217,18 +217,18 @@
   }
 
   .text-gradient {
-    background: linear-gradient(120deg, #2a9150 0%, #166e36 48%, #0e4a24 100%);
+    background: linear-gradient(120deg, #3f6345 0%, #233d27 48%, #18291b 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .bg-brand-gradient {
-    background: linear-gradient(135deg, #2a9150 0%, #166e36 48%, #0e4a24 100%);
+    background: linear-gradient(135deg, #3f6345 0%, #233d27 48%, #18291b 100%);
   }
 
   .bg-brand-gradient:hover {
-    background: linear-gradient(135deg, #32a05a 0%, #1a8240 48%, #166e36 100%);
+    background: linear-gradient(135deg, #4a7350 0%, #2d4e32 48%, #233d27 100%);
   }
 
   .section-pad {
@@ -275,7 +275,7 @@
     border-radius: 9999px;
     background: radial-gradient(
       circle at 50% 45%,
-      color-mix(in srgb, var(--color-brand) 42%, transparent) 0%,
+      color-mix(in srgb, var(--color-brand) 44%, transparent) 0%,
       color-mix(in srgb, var(--color-sky) 22%, transparent) 42%,
       transparent 72%
     );
@@ -286,7 +286,7 @@
   html[data-theme='light'] .brand-logo-glow {
     background: radial-gradient(
       circle at 50% 45%,
-      color-mix(in srgb, var(--color-brand) 40%, white) 0%,
+      color-mix(in srgb, var(--color-brand) 38%, white) 0%,
       color-mix(in srgb, var(--color-sky) 20%, transparent) 45%,
       transparent 74%
     );
@@ -300,7 +300,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 9999px;
-    border: 1px solid color-mix(in srgb, var(--color-brand) 40%, var(--glass-border));
+    border: 1px solid color-mix(in srgb, var(--color-brand) 42%, var(--glass-border));
     background: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
     box-shadow:
       0 0 0 1px color-mix(in srgb, white 8%, transparent),

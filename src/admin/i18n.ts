@@ -47,7 +47,7 @@ export interface AdminDictionary {
 }
 
 const ar: AdminDictionary = {
-  brand: 'Garden City L.L.C',
+  brand: 'Garden City LLC.',
   loginTitle: 'دخول لوحة التحكم',
   loginSubtitle: 'إدارة محتوى الموقع والوسائط',
   email: 'البريد الإلكتروني',
@@ -93,7 +93,7 @@ const ar: AdminDictionary = {
 }
 
 const en: AdminDictionary = {
-  brand: 'Garden City L.L.C',
+  brand: 'Garden City LLC.',
   loginTitle: 'Admin Sign In',
   loginSubtitle: 'Manage website content and media',
   email: 'Email',

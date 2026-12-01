@@ -1,4 +1,4 @@
--- Garden City L.L.C — Supabase schema (public site + admin dashboard)
+-- Garden City LLC. — Supabase schema (public site + admin dashboard)
 -- Run in the Supabase SQL Editor.
 
 -- ---------------------------------------------------------------------------

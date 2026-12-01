@@ -21,12 +21,12 @@ const LogoMarkFallback: FC<{ size: number }> = ({ size }) => (
     aria-hidden="true"
     className="brand-logo-mark shrink-0"
   >
-    <rect width="48" height="48" rx="12" fill="#0B133A" />
-    <circle cx="24" cy="24" r="5" fill="#75BBE3" />
-    <ellipse cx="24" cy="14" rx="4.5" ry="7" fill="#166E36" />
-    <ellipse cx="24" cy="34" rx="4.5" ry="7" fill="#166E36" />
-    <ellipse cx="14" cy="24" rx="7" ry="4.5" fill="#0E4A24" />
-    <ellipse cx="34" cy="24" rx="7" ry="4.5" fill="#1A8240" />
+    <rect width="48" height="48" rx="12" fill="#12103D" />
+    <circle cx="24" cy="24" r="5" fill="#7ABCE0" />
+    <ellipse cx="24" cy="14" rx="4.5" ry="7" fill="#233D27" />
+    <ellipse cx="24" cy="34" rx="4.5" ry="7" fill="#233D27" />
+    <ellipse cx="14" cy="24" rx="7" ry="4.5" fill="#18291B" />
+    <ellipse cx="34" cy="24" rx="7" ry="4.5" fill="#2D4E32" />
   </svg>
 )
 
@@ -39,7 +39,7 @@ const BrandLogo: FC<BrandLogoProps> = ({
   const { settings } = useSite()
   const logoSrc = resolveLogoUrl(settings.logo_url, settings.updated_at)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
-  const markColor = onDark || theme === 'dark' ? '#F8FAFC' : '#0B133A'
+  const markColor = onDark || theme === 'dark' ? '#F8FAFC' : '#12103D'
   const showImage = Boolean(logoSrc) && failedSrc !== logoSrc
   const isSvg = Boolean(logoSrc?.toLowerCase().includes('.svg'))
 
@@ -68,7 +68,7 @@ const BrandLogo: FC<BrandLogoProps> = ({
             <img
               key={logoSrc}
               src={logoSrc}
-              alt="Garden City L.L.C"
+              alt={BRAND_NAME}
               className={`${imgClass} ${isSvg ? 'brand-logo-img--svg' : 'brand-logo-img--raster'}`}
               onError={handleLogoError}
               decoding="async"

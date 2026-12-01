@@ -1,7 +1,7 @@
 import type { NavItem } from '../types'
 
 /** Canonical brand — never translate or localize this string. */
-export const BRAND_NAME = 'Garden City L.L.C' as const
+export const BRAND_NAME = 'Garden City LLC.' as const
 
 export const navItems: NavItem[] = [
   { id: 'home', href: '#home', labelKey: 'home' },

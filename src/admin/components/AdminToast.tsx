@@ -21,7 +21,7 @@ const AdminToast: FC<AdminToastProps> = ({ toast, onClose }) => {
       role="status"
       className={`fixed bottom-5 start-1/2 z-[80] flex w-[min(92vw,420px)] -translate-x-1/2 items-start gap-3 rounded-2xl border px-4 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.35)] backdrop-blur-2xl ${
         isSuccess
-          ? 'border-brand/40 bg-[#0B133A]/92 text-white'
+          ? 'border-brand/40 bg-[#12103D]/92 text-white'
           : 'border-red-400/40 bg-[#2a1218]/95 text-white'
       }`}
     >

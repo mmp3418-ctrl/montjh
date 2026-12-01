@@ -38,7 +38,7 @@ const AdminLogin: FC = () => {
 
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-page px-4 py-10 text-primary">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(22,110,54,0.16),transparent_42%),radial-gradient(ellipse_at_bottom_left,rgba(0,71,171,0.18),transparent_45%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(35,61,39,0.16),transparent_42%),radial-gradient(ellipse_at_bottom_left,rgba(18,16,61,0.18),transparent_45%)]" />
       <div className="absolute end-4 top-4 z-10 flex items-center gap-2">
         <LanguageToggle />
         <ThemeToggle />

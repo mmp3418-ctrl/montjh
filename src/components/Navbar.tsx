@@ -62,7 +62,7 @@ const Navbar: FC = () => {
 
             <a
               href="#contact"
-              className="hidden min-h-11 items-center rounded-xl bg-brand-gradient px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(22,110,54,0.25)] transition hover:brightness-110 lg:inline-flex"
+              className="hidden min-h-11 items-center rounded-xl bg-brand-gradient px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(35,61,39,0.25)] transition hover:brightness-110 lg:inline-flex"
             >
               {t.nav.cta}
             </a>

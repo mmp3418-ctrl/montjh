@@ -43,7 +43,7 @@ const Footer: FC = () => {
 
         <div className="mt-10 border-t border-white/10 pt-6 text-xs text-white/55">
           <p dir="ltr">
-            © {year} {BRAND_NAME}. {t.footer.rights}
+            © {year} {BRAND_NAME} {t.footer.rights}
           </p>
         </div>
       </div>
