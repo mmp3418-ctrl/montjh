@@ -1,16 +1,20 @@
 # Garden City LLC.
 
-Public website for **garden-city.com.ly** + Admin Dashboard.
+Public website for **garden-city.com.ly** — live Supabase only.
 
 ## Public pages (only 5)
 
-1. `/` — Home (hero, about/intro, highlights from `site_settings`)
-2. `/facilities` — Recreational facilities from `public.facilities`
-3. `/services` — Services from `public.services`
-4. `/gallery` — Photos from `public.gallery` with lightbox
-5. `/contact` — Channels from `management_contacts` + form → `contact_messages`
+| Path | Source |
+|------|--------|
+| `/` | `site_settings` (hero, logo, about) |
+| `/facilities` | `public.facilities` |
+| `/services` | `public.services` |
+| `/gallery` | `public.gallery_items` (`image_url`, `category`, `title`, `created_at` DESC) |
+| `/contact` | `management_contacts` + form → `contact_messages` |
 
-Admin remains at `/login` and `/admin`.
+Empty tables show clean empty states — no seed/fake cards.
+
+Admin: `/login`, `/admin`
 
 ## Environment
 
@@ -27,5 +31,3 @@ npm install
 npm run dev
 npm run build
 ```
-
-Run `supabase_schema.sql` in the Supabase SQL Editor to create/update tables and RLS.

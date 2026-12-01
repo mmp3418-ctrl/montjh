@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { fetchManagementContacts, type ContactChannel } from '../lib/contacts'
 import { fetchFacilities } from '../lib/facilities'
 import { fetchGalleryItems } from '../lib/gallery'
 import { supabase } from '../lib/supabase'
 import type { FacilityRow, GalleryItem, ServiceRow, SiteSettings } from '../types'
-import { filterServicesByCategory, withNormalizedCategory } from '../utils/services'
+import { isServiceActive, withNormalizedCategory } from '../utils/services'
 import { emptySettings, mergeSettings } from '../utils/siteSettings'
 
 export interface SiteData {
@@ -60,28 +61,38 @@ async function fetchSiteData(): Promise<SiteData> {
     console.warn('[useSiteData] services:', servicesRes.error.message)
   }
   if (galleryRes.error) {
-    console.warn('[useSiteData] gallery:', galleryRes.error)
+    console.warn('[useSiteData] gallery_items:', galleryRes.error)
   }
   if (contactsRes.error) {
     console.warn('[useSiteData] contacts:', contactsRes.error)
   }
 
-  const allServices =
+  const taggedServices =
     !servicesRes.error && Array.isArray(servicesRes.data)
-      ? (servicesRes.data as ServiceRow[]).map(withNormalizedCategory)
+      ? (servicesRes.data as ServiceRow[])
+          .map(withNormalizedCategory)
+          .filter((row) => isServiceActive(row))
+          .filter((row) => {
+            const cat = String(row.category ?? '').toLowerCase()
+            return cat === 'service' || cat === 'services'
+          })
       : []
 
-  const services = filterServicesByCategory(allServices, 'service', { activeOnly: true })
+  const allActiveServices =
+    !servicesRes.error && Array.isArray(servicesRes.data)
+      ? (servicesRes.data as ServiceRow[])
+          .map(withNormalizedCategory)
+          .filter((row) => isServiceActive(row))
+      : []
 
-  const gallery = !galleryRes.error
-    ? galleryRes.items.filter((item) => Boolean(item.image_url?.trim()))
-    : []
+  // Prefer explicitly tagged services; otherwise show every active services row from Supabase.
+  const services = taggedServices.length > 0 ? taggedServices : allActiveServices
 
   return {
     settings,
     facilities: facilitiesRes.items,
     services,
-    gallery,
+    gallery: galleryRes.items,
     contacts: contactsRes.items,
   }
 }
@@ -95,6 +106,7 @@ const emptyData = (): SiteData => ({
 })
 
 export function useSiteData(): SiteDataState {
+  const location = useLocation()
   const [data, setData] = useState<SiteData>(emptyData)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -117,9 +129,11 @@ export function useSiteData(): SiteDataState {
     }
   }, [])
 
+  // Fresh load on mount and every public route change
   useEffect(() => {
+    setLoading(true)
     void refresh()
-  }, [refresh])
+  }, [refresh, location.pathname])
 
   useEffect(() => {
     const channel = supabase
@@ -131,9 +145,6 @@ export function useSiteData(): SiteDataState {
         void refresh()
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'services' }, () => {
-        void refresh()
-      })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery' }, () => {
         void refresh()
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery_items' }, () => {

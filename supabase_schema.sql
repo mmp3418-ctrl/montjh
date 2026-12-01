@@ -375,10 +375,6 @@ BEGIN
   EXCEPTION WHEN duplicate_object THEN NULL;
   END;
   BEGIN
-    ALTER PUBLICATION supabase_realtime ADD TABLE public.gallery;
-  EXCEPTION WHEN duplicate_object THEN NULL;
-  END;
-  BEGIN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.gallery_items;
   EXCEPTION WHEN duplicate_object THEN NULL;
   END;
