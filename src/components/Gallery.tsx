@@ -13,6 +13,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
 import { seedGallery } from '../data/seedContent'
 import type { GalleryItem } from '../types'
+import SafeImage from './SafeImage'
 import SectionHeading from './SectionHeading'
 
 function resolveCards(gallery: GalleryItem[]): GalleryItem[] {
@@ -116,21 +117,19 @@ const Gallery: FC = () => {
           {/* Featured framed slide */}
           <div className="relative mx-auto max-w-4xl">
             <div className="gallery-frame group relative aspect-[4/3] overflow-hidden rounded-2xl border-2 border-[var(--glass-border)] sm:aspect-[16/10]">
-              {activeSrc ? (
-                <img
-                  key={activeItem?.id ?? active}
-                  src={activeSrc}
-                  alt=""
-                  className="h-full w-full object-cover"
-                  decoding="async"
-                  draggable={false}
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <Camera size={32} className="text-sky/80" strokeWidth={1.5} aria-hidden="true" />
-                  <span className="sr-only">{t.empty.noGallery}</span>
-                </div>
-              )}
+              <SafeImage
+                key={activeItem?.id ?? active}
+                src={activeSrc}
+                alt=""
+                className="h-full w-full object-cover"
+                draggable={false}
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center">
+                    <Camera size={32} className="text-sky/80" strokeWidth={1.5} aria-hidden="true" />
+                    <span className="sr-only">{t.empty.noGallery}</span>
+                  </div>
+                }
+              />
 
               {/* Frame inset highlight — no text overlay */}
               <div
@@ -224,25 +223,23 @@ const Gallery: FC = () => {
                     aria-current={isActive ? 'true' : undefined}
                   >
                     <span className="relative block aspect-[4/3]">
-                      {src ? (
-                        <img
-                          src={src}
-                          alt=""
-                          className="h-full w-full object-cover"
-                          loading="lazy"
-                          decoding="async"
-                          draggable={false}
-                        />
-                      ) : (
-                        <span className="flex h-full w-full items-center justify-center">
-                          <Camera
-                            size={22}
-                            className="text-sky/80"
-                            strokeWidth={1.5}
-                            aria-hidden="true"
-                          />
-                        </span>
-                      )}
+                      <SafeImage
+                        src={src}
+                        alt=""
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                        draggable={false}
+                        fallback={
+                          <span className="flex h-full w-full items-center justify-center">
+                            <Camera
+                              size={22}
+                              className="text-sky/80"
+                              strokeWidth={1.5}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        }
+                      />
                       <span
                         className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10"
                         aria-hidden="true"

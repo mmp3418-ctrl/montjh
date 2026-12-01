@@ -1,13 +1,21 @@
 import { ArrowRight } from 'lucide-react'
-import type { FC } from 'react'
+import { useEffect, useState, type FC } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
 import { BRAND_NAME } from '../data/content'
+import { isHttpImageUrl } from '../lib/storage'
 import { pickLocale } from '../utils/locale'
 
 const Hero: FC = () => {
   const { t, language } = useLanguage()
   const { settings } = useSite()
+  const heroImage = settings.hero_image_url?.trim() || ''
+  const [heroImageFailed, setHeroImageFailed] = useState(false)
+  const showHeroImage = isHttpImageUrl(heroImage) && !heroImageFailed
+
+  useEffect(() => {
+    setHeroImageFailed(false)
+  }, [heroImage])
 
   const title = pickLocale(language, settings.hero_title_ar, settings.hero_title_en)
   const subtitle = pickLocale(language, settings.hero_subtitle_ar, settings.hero_subtitle_en)
@@ -18,10 +26,26 @@ const Hero: FC = () => {
       className="relative flex min-h-dvh items-end overflow-hidden pb-16 pt-28 sm:pb-20 md:items-center md:pb-28 md:pt-32"
     >
       <div className="absolute inset-0" style={{ backgroundImage: 'var(--hero-gradient)' }} />
+
+      {showHeroImage ? (
+        <img
+          key={heroImage}
+          src={heroImage}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          onError={() => setHeroImageFailed(true)}
+          decoding="async"
+        />
+      ) : null}
+
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_22%,rgba(47,82,52,0.55),transparent_44%),radial-gradient(ellipse_at_82%_14%,rgba(122,188,224,0.22),transparent_42%),radial-gradient(ellipse_at_70%_82%,rgba(22,40,25,0.55),transparent_46%)]" />
       <div className="pointer-events-none absolute -start-10 top-24 h-72 w-72 rounded-full bg-brand-mid/40 blur-[100px]" />
       <div className="pointer-events-none absolute end-0 bottom-10 h-80 w-80 rounded-full bg-sky/20 blur-[110px]" />
-      <div className="absolute inset-0 bg-gradient-to-b from-brand-deep/25 via-transparent to-brand-deep/85" />
+      <div
+        className={`absolute inset-0 bg-gradient-to-b from-brand-deep/25 via-transparent to-brand-deep/85 ${
+          showHeroImage ? 'bg-brand-deep/55' : ''
+        }`}
+      />
 
       <div className="relative container-site w-full">
         <div className="max-w-4xl">

@@ -1,7 +1,8 @@
-import { ImagePlus, Trash2 } from 'lucide-react'
+import { ImagePlus, Loader2, Trash2 } from 'lucide-react'
 import { useEffect, useState, type ChangeEvent, type FC } from 'react'
+import SafeImage from '../../components/SafeImage'
 import { deleteMediaByPublicUrl, uploadMediaFile } from '../../lib/storage'
-import { supabase } from '../../lib/supabase'
+import { MEDIA_BUCKET, supabase } from '../../lib/supabase'
 import type { GalleryItem } from '../../types'
 import type { AdminDictionary } from '../i18n'
 import type { ToastState } from '../components/AdminToast'
@@ -15,6 +16,7 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
   const [items, setItems] = useState<GalleryItem[]>([])
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
+  const [progressLabel, setProgressLabel] = useState<string | null>(null)
 
   const load = async (): Promise<void> => {
     setLoading(true)
@@ -45,7 +47,11 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
     setUploading(true)
     try {
       const list = Array.from(files)
-      for (const file of list) {
+      for (let i = 0; i < list.length; i += 1) {
+        const file = list[i]
+        if (!file) continue
+        setProgressLabel(`${i + 1}/${list.length}: ${file.name}`)
+
         const { publicUrl } = await uploadMediaFile('gallery', file)
         const { error } = await supabase.from('gallery_items').insert({
           image_url: publicUrl,
@@ -54,17 +60,23 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
           category_ar: null,
           category_en: null,
         })
-        if (error) throw new Error(error.message)
+        if (error) {
+          throw new Error(
+            `Storage upload OK, but DB insert failed: ${error.message}. Public URL was: ${publicUrl}`,
+          )
+        }
       }
       onToast({ type: 'success', message: dict.saved })
       await load()
     } catch (err) {
-      onToast({
-        type: 'error',
-        message: err instanceof Error ? err.message : dict.error,
-      })
+      const message =
+        err instanceof Error
+          ? err.message
+          : `${dict.error} (bucket: ${MEDIA_BUCKET})`
+      onToast({ type: 'error', message })
     } finally {
       setUploading(false)
+      setProgressLabel(null)
     }
   }
 
@@ -76,8 +88,8 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
       if (item.image_url) {
         try {
           await deleteMediaByPublicUrl(item.image_url)
-        } catch {
-          /* row deleted; storage cleanup best-effort */
+        } catch (cleanupErr) {
+          console.warn('[gallery] storage cleanup:', cleanupErr)
         }
       }
       onToast({ type: 'success', message: dict.saved })
@@ -97,11 +109,20 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[var(--text-secondary)]">
-          {items.length} {dict.tabs.gallery}
-        </p>
-        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 btn-primary rounded-xl px-4 text-sm font-bold ">
-          <ImagePlus size={16} />
+        <div>
+          <p className="text-sm text-[var(--text-secondary)]">
+            {items.length} {dict.tabs.gallery}
+          </p>
+          {progressLabel ? (
+            <p className="mt-1 text-xs text-sky">{progressLabel}</p>
+          ) : null}
+        </div>
+        <label
+          className={`btn-primary inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-bold ${
+            uploading ? 'pointer-events-none opacity-70' : ''
+          }`}
+        >
+          {uploading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
           {uploading ? dict.uploading : dict.upload}
           <input
             type="file"
@@ -123,20 +144,19 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
           {items.map((item) => (
             <li key={item.id} className="glass overflow-hidden rounded-2xl">
               <div className="aspect-[4/3] bg-[var(--bg-deep)]">
-                {item.image_url ? (
-                  <img
-                    src={item.image_url}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-[var(--text-muted)]">
-                    —
-                  </div>
-                )}
+                <SafeImage
+                  src={item.image_url}
+                  alt=""
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
               </div>
-              <div className="p-3">
+              <div className="space-y-2 p-3">
+                {item.image_url ? (
+                  <p className="truncate text-[10px] text-[var(--text-muted)]" dir="ltr" title={item.image_url}>
+                    {item.image_url}
+                  </p>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => void handleDelete(item)}

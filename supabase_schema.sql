@@ -267,23 +267,29 @@ BEGIN
 END $$;
 
 -- ---------------------------------------------------------------------------
--- Storage bucket: media (create in Dashboard if missing, then run policies)
+-- Storage bucket: images (create in Dashboard if missing, then run policies)
 -- ---------------------------------------------------------------------------
--- insert into storage.buckets (id, name, public) values ('media', 'media', true)
--- on conflict (id) do update set public = true;
---
--- DROP POLICY IF EXISTS "Public read media" ON storage.objects;
--- CREATE POLICY "Public read media" ON storage.objects
---   FOR SELECT TO anon, authenticated USING (bucket_id = 'media');
---
--- DROP POLICY IF EXISTS "Admin upload media" ON storage.objects;
--- CREATE POLICY "Admin upload media" ON storage.objects
---   FOR INSERT TO authenticated WITH CHECK (bucket_id = 'media');
---
--- DROP POLICY IF EXISTS "Admin update media" ON storage.objects;
--- CREATE POLICY "Admin update media" ON storage.objects
---   FOR UPDATE TO authenticated USING (bucket_id = 'media') WITH CHECK (bucket_id = 'media');
---
--- DROP POLICY IF EXISTS "Admin delete media" ON storage.objects;
--- CREATE POLICY "Admin delete media" ON storage.objects
---   FOR DELETE TO authenticated USING (bucket_id = 'media');
+insert into storage.buckets (id, name, public)
+values ('images', 'images', true)
+on conflict (id) do update set public = true;
+
+DROP POLICY IF EXISTS "Public read images" ON storage.objects;
+CREATE POLICY "Public read images" ON storage.objects
+  FOR SELECT TO anon, authenticated
+  USING (bucket_id = 'images');
+
+DROP POLICY IF EXISTS "Admin upload images" ON storage.objects;
+CREATE POLICY "Admin upload images" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'images');
+
+DROP POLICY IF EXISTS "Admin update images" ON storage.objects;
+CREATE POLICY "Admin update images" ON storage.objects
+  FOR UPDATE TO authenticated
+  USING (bucket_id = 'images')
+  WITH CHECK (bucket_id = 'images');
+
+DROP POLICY IF EXISTS "Admin delete images" ON storage.objects;
+CREATE POLICY "Admin delete images" ON storage.objects
+  FOR DELETE TO authenticated
+  USING (bucket_id = 'images');

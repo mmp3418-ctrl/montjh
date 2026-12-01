@@ -21,4 +21,18 @@ npm run preview
 
 ## Stack
 
-React 19 · TypeScript (strict) · Vite · Tailwind CSS v4 · Lucide
+React 19 · TypeScript (strict) · Vite · Tailwind CSS v4 · Lucide · Supabase
+
+## Environment
+
+Copy `.env.example` to `.env.local`:
+
+```bash
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-or-publishable-key
+```
+
+## Storage
+
+Admin uploads use the public Supabase Storage bucket **`images`**.  
+Create the bucket (public) in the Supabase Dashboard, then apply the storage policies from `supabase_schema.sql` so authenticated users can upload and the public site can read.

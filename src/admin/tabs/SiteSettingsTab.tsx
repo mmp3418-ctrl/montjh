@@ -1,8 +1,9 @@
-import { ImagePlus, Trash2 } from 'lucide-react'
+import { ImagePlus, Loader2, Trash2 } from 'lucide-react'
 import { useEffect, useState, type ChangeEvent, type FC, type FormEvent } from 'react'
+import SafeImage from '../../components/SafeImage'
 import { seedSettings } from '../../data/seedContent'
 import { deleteMediaByPublicUrl, uploadMediaFile } from '../../lib/storage'
-import { supabase } from '../../lib/supabase'
+import { MEDIA_BUCKET, supabase } from '../../lib/supabase'
 import type { SiteSettings } from '../../types'
 import { mergeSettings } from '../../utils/siteSettings'
 import type { AdminDictionary } from '../i18n'
@@ -95,11 +96,19 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
     publicUrl: string | null,
   ): Promise<void> => {
     const payload = {
+      id: rowId === 1 || rowId === '1' ? 1 : rowId,
       [field]: publicUrl,
       updated_at: new Date().toISOString(),
     }
-    const { error } = await supabase.from('site_settings').update(payload).eq('id', rowId)
-    if (error) throw new Error(error.message)
+
+    let { error } = await supabase.from('site_settings').update(payload).eq('id', rowId)
+    if (error) {
+      const upsert = await supabase.from('site_settings').upsert(payload)
+      error = upsert.error
+    }
+    if (error) {
+      throw new Error(`Failed to save ${field} URL to site_settings: ${error.message}`)
+    }
   }
 
   const handleUploadHero = async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
@@ -111,14 +120,15 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
     try {
       const previous = form.hero_image_url
       const { publicUrl } = await uploadMediaFile('hero', file)
+      // Preview immediately, then persist the exact public URL
       setForm((prev) => ({ ...prev, hero_image_url: publicUrl }))
       await persistMediaField('hero_image_url', publicUrl)
 
       if (previous && previous !== publicUrl) {
         try {
           await deleteMediaByPublicUrl(previous)
-        } catch {
-          /* non-blocking cleanup */
+        } catch (cleanupErr) {
+          console.warn('[hero] storage cleanup:', cleanupErr)
         }
       }
 
@@ -126,7 +136,10 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
     } catch (err) {
       onToast({
         type: 'error',
-        message: err instanceof Error ? err.message : dict.error,
+        message:
+          err instanceof Error
+            ? err.message
+            : `${dict.error} (bucket: ${MEDIA_BUCKET})`,
       })
     } finally {
       setUploadingHero(false)
@@ -148,8 +161,8 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
       if (previous && previous !== publicUrl) {
         try {
           await deleteMediaByPublicUrl(previous)
-        } catch {
-          /* non-blocking cleanup */
+        } catch (cleanupErr) {
+          console.warn('[logo] storage cleanup:', cleanupErr)
         }
       }
 
@@ -157,7 +170,10 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
     } catch (err) {
       onToast({
         type: 'error',
-        message: err instanceof Error ? err.message : dict.error,
+        message:
+          err instanceof Error
+            ? err.message
+            : `${dict.error} (bucket: ${MEDIA_BUCKET})`,
       })
     } finally {
       setUploadingLogo(false)
@@ -287,19 +303,26 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
         <h3 className="mb-4 text-base font-bold text-[var(--text-primary)]">{dict.logoImage}</h3>
         <div className="grid gap-4 lg:grid-cols-[0.8fr_1fr]">
           <div className="flex min-h-36 items-center justify-center overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-deep)] p-6">
-            {form.logo_url ? (
-              <img
-                src={form.logo_url}
-                alt={dict.logoPreview}
-                className="max-h-24 w-auto object-contain"
-              />
-            ) : (
-              <p className="text-sm text-[var(--text-muted)]">{dict.logoPreview}</p>
-            )}
+            <SafeImage
+              src={form.logo_url || null}
+              alt={dict.logoPreview}
+              className="max-h-24 w-auto object-contain"
+              fallback={
+                <p className="text-sm text-[var(--text-muted)]">{dict.logoPreview}</p>
+              }
+            />
           </div>
           <div className="flex flex-col justify-center gap-3">
-            <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 btn-primary rounded-xl px-4 text-sm font-bold ">
-              <ImagePlus size={16} />
+            <label
+              className={`btn-primary inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold ${
+                uploadingLogo ? 'pointer-events-none opacity-70' : ''
+              }`}
+            >
+              {uploadingLogo ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <ImagePlus size={16} />
+              )}
               {uploadingLogo ? dict.uploading : dict.upload}
               <input
                 type="file"
@@ -328,21 +351,28 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
         <h3 className="mb-4 text-base font-bold text-[var(--text-primary)]">{dict.heroImage}</h3>
         <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
           <div className="overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--bg-deep)]">
-            {form.hero_image_url ? (
-              <img
-                src={form.hero_image_url}
-                alt={dict.heroPreview}
-                className="aspect-[16/9] h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex aspect-[16/9] items-center justify-center text-sm text-[var(--text-muted)]">
-                {dict.heroPreview}
-              </div>
-            )}
+            <SafeImage
+              src={form.hero_image_url || null}
+              alt={dict.heroPreview}
+              className="aspect-[16/9] h-full w-full object-cover"
+              fallback={
+                <div className="flex aspect-[16/9] items-center justify-center text-sm text-[var(--text-muted)]">
+                  {dict.heroPreview}
+                </div>
+              }
+            />
           </div>
           <div className="flex flex-col justify-center gap-3">
-            <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 btn-primary rounded-xl px-4 text-sm font-bold ">
-              <ImagePlus size={16} />
+            <label
+              className={`btn-primary inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold ${
+                uploadingHero ? 'pointer-events-none opacity-70' : ''
+              }`}
+            >
+              {uploadingHero ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <ImagePlus size={16} />
+              )}
               {uploadingHero ? dict.uploading : dict.upload}
               <input
                 type="file"
