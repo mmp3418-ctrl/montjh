@@ -3,17 +3,17 @@ import { useEffect, useState, type FC } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
-import { BRAND_NAME } from '../data/content'
 import { isHttpImageUrl } from '../lib/storage'
 import { pickLocale } from '../utils/locale'
-import { resolveBrandTitle } from '../utils/siteSettings'
+import { resolveBrandTitle, resolveSiteName } from '../utils/siteSettings'
 
 const Hero: FC = () => {
   const { t, language } = useLanguage()
   const { settings } = useSite()
-  const heroImage = settings.hero_image_url?.trim() || ''
+  const heroImage = (settings.hero_bg_url || settings.hero_image_url)?.trim() || ''
   const [heroImageFailed, setHeroImageFailed] = useState(false)
   const showHeroImage = isHttpImageUrl(heroImage) && !heroImageFailed
+  const siteName = resolveSiteName(settings)
 
   useEffect(() => {
     setHeroImageFailed(false)
@@ -52,7 +52,7 @@ const Hero: FC = () => {
             className="mb-4 inline-flex items-center rounded-full border border-sky/40 bg-navy/35 px-3.5 py-1.5 font-display text-xs font-semibold tracking-[0.16em] text-sky-soft uppercase sm:text-sm"
             dir="ltr"
           >
-            {BRAND_NAME}
+            {siteName}
           </p>
 
           <h1 className="text-balance text-[2rem] font-extrabold leading-[1.18] tracking-tight text-white sm:text-5xl md:text-6xl">

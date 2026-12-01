@@ -3,14 +3,19 @@ import type { FC } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
-import { BRAND_NAME, navItems } from '../data/content'
+import { navItems } from '../data/content'
+import { resolveSiteName } from '../utils/siteSettings'
 import BrandLogo from './BrandLogo'
 
 const Footer: FC = () => {
   const { t } = useLanguage()
-  const { settings } = useSite()
+  const { settings, contacts } = useSite()
   const year = new Date().getFullYear()
-  const email = settings.email?.trim() || ''
+  const siteName = resolveSiteName(settings)
+  const email =
+    contacts.find((c) => c.type.toLowerCase() === 'email')?.value?.trim() ||
+    settings.email?.trim() ||
+    ''
 
   return (
     <footer className="border-t border-white/10 bg-green-gradient">
@@ -46,7 +51,7 @@ const Footer: FC = () => {
 
         <div className="mt-10 border-t border-white/10 pt-6 text-xs text-white/60">
           <p dir="ltr">
-            © {year} {BRAND_NAME} {t.footer.rights}
+            © {year} {siteName} {t.footer.rights}
           </p>
         </div>
       </div>

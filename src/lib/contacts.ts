@@ -1,103 +1,106 @@
-import type { ManagementContact, SiteSettings } from '../types'
-import { BRAND_NAME } from '../data/content'
+import type { ManagementContact } from '../types'
 import { supabase } from './supabase'
-
-function normalizeContact(row: Record<string, unknown>): ManagementContact {
-  return {
-    id: String(row.id ?? ''),
-    name_ar: String(row.name_ar ?? row.full_name_ar ?? row.name ?? BRAND_NAME),
-    name_en: String(row.name_en ?? row.full_name_en ?? row.name ?? BRAND_NAME),
-    role_ar: (row.role_ar as string | null) ?? null,
-    role_en: (row.role_en as string | null) ?? null,
-    phone: (row.phone as string | null) ?? null,
-    sort_order: Number(row.sort_order ?? 0),
-    created_at: String(row.created_at ?? new Date().toISOString()),
-  }
-}
 
 export interface ContactChannel {
   id: string
-  name_ar: string
-  name_en: string
-  role_ar: string | null
-  role_en: string | null
-  phone: string | null
-  email: string | null
-  whatsapp: string | null
-  address_ar: string | null
-  address_en: string | null
-  map_url: string | null
+  label_ar: string
+  label_en: string
+  type: string
+  value: string
   sort_order: number
 }
 
-function hasAnyChannelValue(channel: ContactChannel): boolean {
-  return Boolean(
-    channel.phone?.trim() ||
-      channel.email?.trim() ||
-      channel.whatsapp?.trim() ||
-      channel.address_ar?.trim() ||
-      channel.address_en?.trim() ||
-      channel.map_url?.trim(),
+function normalizeType(raw: string | null | undefined): string {
+  return (raw ?? '').trim().toLowerCase()
+}
+
+function toChannel(row: Record<string, unknown>): ContactChannel | null {
+  const value = String(row.value ?? row.phone ?? row.email ?? row.whatsapp ?? '').trim()
+  if (!value) return null
+
+  const labelAr = String(row.label_ar ?? row.name_ar ?? row.type ?? 'Contact')
+  const labelEn = String(row.label_en ?? row.name_en ?? row.type ?? 'Contact')
+  const type = normalizeType(
+    (row.type as string | null) ??
+      (row.email ? 'email' : null) ??
+      (row.whatsapp ? 'whatsapp' : null) ??
+      (row.phone ? 'phone' : null) ??
+      'other',
   )
+
+  return {
+    id: String(row.id ?? ''),
+    label_ar: labelAr,
+    label_en: labelEn,
+    type: type || 'other',
+    value,
+    sort_order: Number(row.sort_order ?? 0),
+  }
 }
 
 /**
- * Live management contacts from Supabase only.
- * If the table is empty, optionally surface site_settings contact fields (also live).
- * Never invent fake people or placeholder phone numbers.
+ * Active management_contacts: label_ar/en, type, value, sort_order.
  */
-export async function fetchManagementContacts(
-  settings: SiteSettings,
-): Promise<{ items: ContactChannel[]; error: string | null }> {
-  const res = await supabase
+export async function fetchManagementContacts(): Promise<{
+  items: ContactChannel[]
+  error: string | null
+}> {
+  const primary = await supabase
+    .from('management_contacts')
+    .select('id, label_ar, label_en, type, value, is_active, sort_order, created_at')
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true })
+
+  if (!primary.error && Array.isArray(primary.data)) {
+    const items = (primary.data as Record<string, unknown>[])
+      .map(toChannel)
+      .filter((row): row is ContactChannel => Boolean(row))
+    return { items, error: null }
+  }
+
+  // Legacy / permissive fallback if is_active or exact columns differ
+  const retry = await supabase
     .from('management_contacts')
     .select('*')
     .order('sort_order', { ascending: true })
 
-  if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
-    const items = (res.data as Record<string, unknown>[])
-      .map((row) => {
-        const base = normalizeContact(row)
-        return {
-          id: base.id,
-          name_ar: base.name_ar,
-          name_en: base.name_en,
-          role_ar: base.role_ar,
-          role_en: base.role_en,
-          phone: (row.phone as string | null) ?? null,
-          email: (row.email as string | null) ?? null,
-          whatsapp: (row.whatsapp as string | null) ?? null,
-          address_ar: (row.address_ar as string | null) ?? null,
-          address_en: (row.address_en as string | null) ?? null,
-          map_url: (row.map_url as string | null) ?? null,
-          sort_order: base.sort_order,
-        } satisfies ContactChannel
-      })
-      .filter(hasAnyChannelValue)
-
-    return { items, error: null }
+  if (retry.error) {
+    return {
+      items: [],
+      error: primary.error?.message ?? retry.error.message,
+    }
   }
 
-  const fromSettings: ContactChannel = {
-    id: 'settings-contact',
-    name_ar: BRAND_NAME,
-    name_en: BRAND_NAME,
-    role_ar: null,
-    role_en: null,
-    phone: settings.phone,
-    email: settings.email,
-    whatsapp: settings.whatsapp,
-    address_ar: settings.address_ar,
-    address_en: settings.address_en,
-    map_url: settings.map_url,
-    sort_order: 0,
-  }
+  const items = ((retry.data as Record<string, unknown>[]) ?? [])
+    .filter((row) => row.is_active !== false)
+    .map(toChannel)
+    .filter((row): row is ContactChannel => Boolean(row))
 
-  return {
-    items: hasAnyChannelValue(fromSettings) ? [fromSettings] : [],
-    error:
-      res.error && !/does not exist|PGRST205|42P01/i.test(res.error.message)
-        ? res.error.message
-        : null,
-  }
+  return { items, error: null }
 }
+
+export function channelHref(channel: ContactChannel): string | null {
+  const type = normalizeType(channel.type)
+  const value = channel.value.trim()
+  if (!value) return null
+
+  if (type === 'email' || value.includes('@')) {
+    return value.startsWith('mailto:') ? value : `mailto:${value}`
+  }
+  if (type === 'whatsapp') {
+    const digits = value.replace(/\D/g, '')
+    return digits ? `https://wa.me/${digits}` : null
+  }
+  if (type === 'phone' || type === 'tel' || type === 'mobile') {
+    const digits = value.replace(/[^\d+]/g, '')
+    return digits ? `tel:${digits}` : null
+  }
+  if (type === 'map' || type === 'address' || type === 'location') {
+    if (/^https?:\/\//i.test(value)) return value
+    return `https://maps.google.com/?q=${encodeURIComponent(value)}`
+  }
+  if (/^https?:\/\//i.test(value)) return value
+  return null
+}
+
+export type { ManagementContact }

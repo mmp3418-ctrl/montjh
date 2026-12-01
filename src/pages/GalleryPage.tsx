@@ -53,7 +53,8 @@ const GalleryPage: FC = () => {
 
   const active = lightboxIndex != null ? cards[lightboxIndex] : null
   const title = active
-    ? pickLocale(language, active.title_ar, active.title_en) ||
+    ? active.title ||
+      pickLocale(language, active.title_ar, active.title_en) ||
       active.category ||
       active.category_en ||
       active.category_ar
@@ -72,6 +73,7 @@ const GalleryPage: FC = () => {
           <ul className="cards-grid mt-10 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {cards.map((item, index) => {
               const caption =
+                item.title ||
                 pickLocale(language, item.title_ar, item.title_en) ||
                 item.category ||
                 item.category_en ||

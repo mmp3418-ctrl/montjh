@@ -1,9 +1,20 @@
 export interface SiteSettings {
   id: string | number
+  site_name: string | null
+  logo_url: string | null
   hero_title_ar: string | null
   hero_title_en: string | null
   hero_subtitle_ar: string | null
   hero_subtitle_en: string | null
+  /** Exact schema column for hero background */
+  hero_bg_url: string | null
+  /** Alias kept in sync with hero_bg_url for older UI paths */
+  hero_image_url: string | null
+  about_title_ar: string | null
+  about_title_en: string | null
+  about_text_ar: string | null
+  about_text_en: string | null
+  /** Legacy aliases mapped from about_* when present */
   main_heading_ar: string | null
   main_heading_en: string | null
   complex_overview_ar: string | null
@@ -12,7 +23,6 @@ export interface SiteSettings {
   facilities_heading_en: string | null
   facilities_intro_ar: string | null
   facilities_intro_en: string | null
-  /** Legacy aliases kept for older rows */
   about_ar: string | null
   about_en: string | null
   vision_ar: string | null
@@ -25,12 +35,9 @@ export interface SiteSettings {
   address_ar: string | null
   address_en: string | null
   map_url: string | null
-  hero_image_url: string | null
-  logo_url: string | null
   updated_at: string
 }
 
-/** recreation | service | amenity (Facilities list) */
 export type ServiceCategory = 'recreation' | 'service' | 'amenity'
 
 export interface ServiceRow {
@@ -39,23 +46,26 @@ export interface ServiceRow {
   title_en: string
   description_ar: string | null
   description_en: string | null
+  /** Exact schema column */
+  icon: string | null
+  /** Alias of icon for shared card components */
   icon_name: string | null
   image_url: string | null
-  /** Filters public sections: recreation, dedicated services, amenities */
   category: ServiceCategory | string | null
-  /** When false, hidden on the public website (admin can toggle). */
   is_active?: boolean | null
   sort_order: number
   created_at: string
 }
 
-/** Rows from public.facilities (19 amenities + recreation). */
 export interface FacilityRow {
   id: string
+  name_ar: string
+  name_en: string
   title_ar: string
   title_en: string
   description_ar: string | null
   description_en: string | null
+  icon: string | null
   icon_name: string | null
   image_url: string | null
   is_active?: boolean | null
@@ -65,53 +75,58 @@ export interface FacilityRow {
 
 export interface GalleryItem {
   id: string
+  title: string | null
   title_ar: string | null
   title_en: string | null
+  category: string | null
   category_ar: string | null
   category_en: string | null
-  /** Preferred single category column on public.gallery */
-  category?: string | null
   image_url: string | null
   created_at: string
 }
 
 export interface ManagementContact {
   id: string
-  name_ar: string
-  name_en: string
-  role_ar: string | null
-  role_en: string | null
-  phone: string | null
+  label_ar: string
+  label_en: string
+  type: string | null
+  value: string | null
+  is_active?: boolean | null
   sort_order: number
   created_at: string
 }
 
 export interface ContactMessage {
   id: string
-  full_name: string
+  name: string
+  /** Legacy admin inbox alias */
+  full_name?: string | null
   email: string
   phone: string | null
+  subject: string | null
   message: string
   is_read: boolean | null
   created_at: string
 }
 
 export type ContactMessageInsert = {
-  full_name: string
+  name: string
   email: string
   phone?: string | null
+  subject?: string | null
   message: string
 }
 
-export type SiteSettingsUpdate = Partial<
-  Omit<SiteSettings, 'id' | 'updated_at'>
-> & { updated_at?: string }
+export type SiteSettingsUpdate = Partial<Omit<SiteSettings, 'id' | 'updated_at'>> & {
+  updated_at?: string
+}
 
 export type ServiceInsert = {
   title_ar: string
   title_en: string
   description_ar?: string | null
   description_en?: string | null
+  icon?: string | null
   icon_name?: string | null
   image_url?: string | null
   category?: ServiceCategory | string | null

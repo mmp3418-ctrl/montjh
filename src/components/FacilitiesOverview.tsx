@@ -2,23 +2,16 @@ import type { FC } from 'react'
 import EmptyState from './EmptyState'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
-import { BRAND_NAME } from '../data/content'
 import { pickLocale } from '../utils/locale'
+import { resolveSiteName } from '../utils/siteSettings'
 
 const FacilitiesOverview: FC = () => {
   const { language, t } = useLanguage()
   const { settings } = useSite()
 
-  const heading = pickLocale(
-    language,
-    settings.main_heading_ar,
-    settings.main_heading_en,
-  )
-  const overview = pickLocale(
-    language,
-    settings.complex_overview_ar,
-    settings.complex_overview_en,
-  )
+  const heading = pickLocale(language, settings.about_title_ar, settings.about_title_en)
+  const overview = pickLocale(language, settings.about_text_ar, settings.about_text_en)
+  const siteName = resolveSiteName(settings)
 
   if (!heading && !overview) {
     return (
@@ -42,7 +35,7 @@ const FacilitiesOverview: FC = () => {
               className="font-display text-xs font-semibold tracking-[0.18em] text-sky uppercase sm:text-sm"
               dir="ltr"
             >
-              {BRAND_NAME}
+              {siteName}
             </p>
             {heading ? (
               <h2 className="mt-3 max-w-4xl text-balance text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl md:text-4xl">

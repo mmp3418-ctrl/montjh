@@ -1,8 +1,7 @@
 import { useEffect, useState, type FC, type SyntheticEvent } from 'react'
 import { useSite } from '../context/SiteDataContext'
 import { useTheme } from '../context/ThemeContext'
-import { BRAND_NAME } from '../data/content'
-import { resolveLogoUrl } from '../utils/siteSettings'
+import { resolveLogoUrl, resolveSiteName } from '../utils/siteSettings'
 
 interface BrandLogoProps {
   compact?: boolean
@@ -38,6 +37,7 @@ const BrandLogo: FC<BrandLogoProps> = ({
   const { theme } = useTheme()
   const { settings } = useSite()
   const logoSrc = resolveLogoUrl(settings.logo_url, settings.updated_at)
+  const siteName = resolveSiteName(settings)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const markColor = onDark || theme === 'dark' ? '#F8FAFC' : '#12103D'
   const showImage = Boolean(logoSrc) && failedSrc !== logoSrc
@@ -68,7 +68,7 @@ const BrandLogo: FC<BrandLogoProps> = ({
             <img
               key={logoSrc}
               src={logoSrc}
-              alt={BRAND_NAME}
+              alt={siteName}
               className={`${imgClass} ${isSvg ? 'brand-logo-img--svg' : 'brand-logo-img--raster'}`}
               onError={handleLogoError}
               decoding="async"
@@ -86,7 +86,7 @@ const BrandLogo: FC<BrandLogoProps> = ({
         style={{ color: markColor }}
         dir="ltr"
       >
-        {BRAND_NAME}
+        {siteName}
       </p>
     </div>
   )

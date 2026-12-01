@@ -1,48 +1,59 @@
-import { ExternalLink, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react'
-import { useMemo, useState, type ChangeEvent, type FC, type FormEvent } from 'react'
+import {
+  ExternalLink,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+  type LucideIcon,
+} from 'lucide-react'
+import { useState, type ChangeEvent, type FC, type FormEvent } from 'react'
 import EmptyState from '../components/EmptyState'
 import SectionHeading from '../components/SectionHeading'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
+import { channelHref, type ContactChannel } from '../lib/contacts'
 import { supabase } from '../lib/supabase'
 import type { ContactFormData, ContactFormErrors } from '../types'
-import { pickLocale, toTelHref } from '../utils/locale'
+import { pickLocale } from '../utils/locale'
 import { toMapEmbedUrl } from '../utils/siteSettings'
 import { hasFormErrors, validateContactForm } from '../utils/validation'
 
 const initialValues: ContactFormData = {
-  full_name: '',
+  name: '',
   email: '',
   phone: '',
+  subject: '',
   message: '',
 }
 
-function toWhatsAppHref(value: string | null | undefined): string | null {
-  const digits = (value ?? '').replace(/\D/g, '')
-  if (!digits) return null
-  return `https://wa.me/${digits}`
+function channelIcon(type: string): LucideIcon {
+  const key = type.toLowerCase()
+  if (key === 'email') return Mail
+  if (key === 'whatsapp') return MessageCircle
+  if (key === 'map' || key === 'address' || key === 'location') return MapPin
+  return Phone
 }
 
 const ContactPage: FC = () => {
   const { t, language } = useLanguage()
-  const { settings, contacts } = useSite()
+  const { contacts } = useSite()
   const [values, setValues] = useState<ContactFormData>(initialValues)
   const [errors, setErrors] = useState<ContactFormErrors>({})
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
 
-  const primary = contacts[0]
-  const address = pickLocale(
-    language,
-    primary?.address_ar ?? settings.address_ar,
-    primary?.address_en ?? settings.address_en,
+  const mapChannel = contacts.find((c) => {
+    const type = c.type.toLowerCase()
+    return type === 'map' || type === 'address' || type === 'location'
+  })
+  const mapExternal = mapChannel?.value?.trim() || ''
+  const mapEmbed = toMapEmbedUrl(
+    /^https?:\/\//i.test(mapExternal)
+      ? mapExternal
+      : mapExternal
+        ? `https://maps.google.com/?q=${encodeURIComponent(mapExternal)}`
+        : null,
   )
-  const phone = (primary?.phone ?? settings.phone)?.trim() || ''
-  const email = (primary?.email ?? settings.email)?.trim() || ''
-  const whatsapp = (primary?.whatsapp ?? settings.whatsapp)?.trim() || ''
-  const whatsappHref = useMemo(() => toWhatsAppHref(whatsapp), [whatsapp])
-  const mapExternal = (primary?.map_url ?? settings.map_url)?.trim() || ''
-  const mapEmbed = toMapEmbedUrl(mapExternal)
-  const hasChannels = Boolean(address || phone || email || whatsappHref || contacts.length > 0)
 
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -67,13 +78,25 @@ const ContactPage: FC = () => {
     setErrors({})
 
     const payload = {
-      full_name: values.full_name.trim(),
+      name: values.name.trim(),
       email: values.email.trim(),
       phone: values.phone.trim() || null,
+      subject: values.subject.trim() || null,
       message: values.message.trim(),
     }
 
-    const { error } = await supabase.from('contact_messages').insert(payload)
+    // Exact schema insert; fall back to legacy full_name if needed
+    let { error } = await supabase.from('contact_messages').insert(payload)
+    if (error && /column|PGRST204|schema cache/i.test(error.message)) {
+      const legacy = await supabase.from('contact_messages').insert({
+        full_name: payload.name,
+        email: payload.email,
+        phone: payload.phone,
+        message: payload.message,
+        subject: payload.subject,
+      })
+      error = legacy.error
+    }
 
     if (error) {
       setStatus('error')
@@ -87,6 +110,38 @@ const ContactPage: FC = () => {
   const fieldClass =
     'w-full min-h-12 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none transition-[border-color,box-shadow,background-color] duration-[var(--motion-duration)] ease-[var(--motion-smooth)] placeholder:text-[var(--text-muted)] focus:border-[var(--glass-border-hover)] focus:ring-2 focus:ring-sky/35'
 
+  const renderChannel = (channel: ContactChannel) => {
+    const label = pickLocale(language, channel.label_ar, channel.label_en)
+    const href = channelHref(channel)
+    const Icon = channelIcon(channel.type)
+
+    return (
+      <li key={channel.id} className="glass-card rounded-2xl p-5 sm:p-6">
+        <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
+          <Icon size={18} />
+        </div>
+        <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
+          {label}
+        </p>
+        {href ? (
+          <a
+            href={href}
+            target={href.startsWith('http') ? '_blank' : undefined}
+            rel={href.startsWith('http') ? 'noreferrer' : undefined}
+            className="relative z-[1] mt-2 inline-block break-all text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
+            dir="ltr"
+          >
+            {channel.value}
+          </a>
+        ) : (
+          <p className="relative z-[1] mt-2 text-sm font-semibold text-[var(--text-primary)]" dir="ltr">
+            {channel.value}
+          </p>
+        )}
+      </li>
+    )
+  }
+
   return (
     <section className="section-pad relative overflow-hidden pt-28 sm:pt-32">
       <div className="pointer-events-none absolute start-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-sky/12 blur-3xl" />
@@ -94,125 +149,28 @@ const ContactPage: FC = () => {
       <div className="container-site relative">
         <SectionHeading eyebrow={t.contact.eyebrow} title={t.contact.title} />
 
-        {!hasChannels ? (
+        {contacts.length === 0 ? (
           <div className="mt-10">
-            <EmptyState message={t.empty.noContacts} />
+            <EmptyState message={t.empty.noItems} />
           </div>
         ) : (
-          <>
-            {contacts.length > 0 ? (
-              <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {contacts.map((person) => {
-                  const name = pickLocale(language, person.name_ar, person.name_en)
-                  const role = pickLocale(language, person.role_ar, person.role_en)
-                  return (
-                    <li key={person.id} className="glass-card rounded-2xl p-5">
-                      <p className="text-sm font-bold text-[var(--text-primary)]">{name}</p>
-                      {role ? (
-                        <p className="mt-1 text-xs text-[var(--text-muted)]">{role}</p>
-                      ) : null}
-                      {person.phone ? (
-                        <a
-                          href={toTelHref(person.phone)}
-                          className="mt-3 inline-flex text-sm font-semibold text-sky"
-                          dir="ltr"
-                        >
-                          {person.phone}
-                        </a>
-                      ) : null}
-                    </li>
-                  )
-                })}
-              </ul>
-            ) : null}
-
-            <div className="cards-grid mt-10 grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
-              {address ? (
-                <div className="glass-card rounded-2xl p-5 sm:p-6">
-                  <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
-                    <MapPin size={18} />
-                  </div>
-                  <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
-                    {t.contact.address}
-                  </p>
-                  <p className="relative z-[1] mt-2 text-sm font-semibold leading-7 text-[var(--text-primary)]">
-                    {address}
-                  </p>
-                </div>
-              ) : null}
-
-              {phone ? (
-                <div className="glass-card rounded-2xl p-5 sm:p-6">
-                  <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
-                    <Phone size={18} />
-                  </div>
-                  <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
-                    {t.contact.phone}
-                  </p>
-                  <a
-                    href={toTelHref(phone)}
-                    className="relative z-[1] mt-2 inline-block text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
-                    dir="ltr"
-                  >
-                    {phone}
-                  </a>
-                </div>
-              ) : null}
-
-              {email ? (
-                <div className="glass-card rounded-2xl p-5 sm:p-6">
-                  <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
-                    <Mail size={18} />
-                  </div>
-                  <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
-                    {t.contact.email}
-                  </p>
-                  <a
-                    href={`mailto:${email}`}
-                    className="relative z-[1] mt-2 inline-block break-all text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
-                    dir="ltr"
-                  >
-                    {email}
-                  </a>
-                </div>
-              ) : null}
-
-              {whatsappHref ? (
-                <div className="glass-card rounded-2xl p-5 sm:p-6">
-                  <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
-                    <MessageCircle size={18} />
-                  </div>
-                  <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
-                    WhatsApp
-                  </p>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="relative z-[1] mt-2 inline-block text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
-                    dir="ltr"
-                  >
-                    {whatsapp}
-                  </a>
-                </div>
-              ) : null}
-            </div>
-          </>
+          <ul className="cards-grid mt-10 grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
+            {contacts.map(renderChannel)}
+          </ul>
         )}
 
         {mapEmbed && mapExternal ? (
           <div className="overview-card glass mt-8 overflow-hidden rounded-2xl border border-[var(--glass-border)]">
             <div className="flex flex-col gap-3 border-b border-[var(--glass-border)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-5">
-              <div>
-                <h3 className="text-base font-bold tracking-tight text-[var(--text-primary)]">
-                  {t.contact.mapTitle}
-                </h3>
-                {address ? (
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)] sm:text-sm">{address}</p>
-                ) : null}
-              </div>
+              <h3 className="text-base font-bold tracking-tight text-[var(--text-primary)]">
+                {t.contact.mapTitle}
+              </h3>
               <a
-                href={mapExternal}
+                href={
+                  /^https?:\/\//i.test(mapExternal)
+                    ? mapExternal
+                    : `https://maps.google.com/?q=${encodeURIComponent(mapExternal)}`
+                }
                 target="_blank"
                 rel="noreferrer"
                 className="btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold"
@@ -247,20 +205,18 @@ const ContactPage: FC = () => {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="full_name" className="mb-2 block text-sm text-[var(--text-secondary)]">
+              <label htmlFor="name" className="mb-2 block text-sm text-[var(--text-secondary)]">
                 {t.contact.formName}
               </label>
               <input
-                id="full_name"
-                name="full_name"
-                value={values.full_name}
+                id="name"
+                name="name"
+                value={values.name}
                 onChange={handleChange}
                 className={fieldClass}
                 autoComplete="name"
               />
-              {errors.full_name ? (
-                <p className="mt-1.5 text-xs text-red-500">{errors.full_name}</p>
-              ) : null}
+              {errors.name ? <p className="mt-1.5 text-xs text-red-500">{errors.name}</p> : null}
             </div>
 
             <div>
@@ -280,7 +236,7 @@ const ContactPage: FC = () => {
               {errors.email ? <p className="mt-1.5 text-xs text-red-500">{errors.email}</p> : null}
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
               <label htmlFor="phone" className="mb-2 block text-sm text-[var(--text-secondary)]">
                 {t.contact.formPhone}
               </label>
@@ -293,6 +249,19 @@ const ContactPage: FC = () => {
                 className={fieldClass}
                 dir="ltr"
                 autoComplete="tel"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="subject" className="mb-2 block text-sm text-[var(--text-secondary)]">
+                {t.contact.formSubject}
+              </label>
+              <input
+                id="subject"
+                name="subject"
+                value={values.subject}
+                onChange={handleChange}
+                className={fieldClass}
               />
             </div>
           </div>

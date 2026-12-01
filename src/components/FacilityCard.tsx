@@ -6,7 +6,16 @@ import SafeImage from './SafeImage'
 import ServiceIcon from './ServiceIcon'
 
 interface FacilityCardProps {
-  item: ServiceRow
+  item: Pick<
+    ServiceRow,
+    | 'title_ar'
+    | 'title_en'
+    | 'description_ar'
+    | 'description_en'
+    | 'icon'
+    | 'icon_name'
+    | 'image_url'
+  >
   language: Language
   index?: number
   showIndex?: boolean
@@ -22,6 +31,7 @@ const FacilityCard: FC<FacilityCardProps> = ({
   const description = pickLocale(language, item.description_ar, item.description_en)
   const image = item.image_url?.trim() || ''
   const hasImage = isHttpImageUrl(image)
+  const iconName = item.icon || item.icon_name
 
   return (
     <article className="facility-card group relative flex h-full flex-col overflow-hidden rounded-2xl">
@@ -44,7 +54,7 @@ const FacilityCard: FC<FacilityCardProps> = ({
 
         <div className="relative mb-5 flex items-center gap-3.5">
           <div className="card-icon icon-chip inline-flex shrink-0 rounded-2xl p-3.5">
-            <ServiceIcon name={item.icon_name} className="h-6 w-6" />
+            <ServiceIcon name={iconName} className="h-6 w-6" />
           </div>
           {showIndex && typeof index === 'number' ? (
             <span className="font-display text-sm font-bold tracking-[0.14em] text-sky">

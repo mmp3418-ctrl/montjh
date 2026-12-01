@@ -22,6 +22,25 @@ interface SiteDataState extends SiteData {
   refresh: () => Promise<void>
 }
 
+function normalizeService(row: Record<string, unknown>): ServiceRow {
+  const icon = (row.icon as string | null) ?? (row.icon_name as string | null) ?? null
+  const base = withNormalizedCategory({
+    id: String(row.id ?? ''),
+    title_ar: String(row.title_ar ?? ''),
+    title_en: String(row.title_en ?? ''),
+    description_ar: (row.description_ar as string | null) ?? null,
+    description_en: (row.description_en as string | null) ?? null,
+    icon,
+    icon_name: icon,
+    image_url: (row.image_url as string | null) ?? null,
+    category: (row.category as string | null) ?? 'service',
+    is_active: row.is_active === false ? false : true,
+    sort_order: Number(row.sort_order ?? 0),
+    created_at: String(row.created_at ?? new Date().toISOString()),
+  })
+  return base
+}
+
 async function fetchSiteSettings(): Promise<SiteSettings> {
   const byId = await supabase.from('site_settings').select('*').eq('id', 1).maybeSingle()
 
@@ -47,51 +66,59 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
   return mergeSettings((first.data as SiteSettings | null) ?? null)
 }
 
+async function fetchActiveServices(): Promise<{ items: ServiceRow[]; error: string | null }> {
+  const res = await supabase
+    .from('services')
+    .select(
+      'id, title_ar, title_en, description_ar, description_en, icon, icon_name, image_url, category, is_active, sort_order, created_at',
+    )
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true })
+
+  if (!res.error && Array.isArray(res.data)) {
+    return {
+      items: (res.data as Record<string, unknown>[])
+        .map(normalizeService)
+        .filter((row) => row.title_ar || row.title_en),
+      error: null,
+    }
+  }
+
+  const retry = await supabase
+    .from('services')
+    .select('*')
+    .order('sort_order', { ascending: true })
+
+  if (retry.error) {
+    return { items: [], error: res.error?.message ?? retry.error.message }
+  }
+
+  return {
+    items: ((retry.data as Record<string, unknown>[]) ?? [])
+      .map(normalizeService)
+      .filter((row) => isServiceActive(row) && (row.title_ar || row.title_en)),
+    error: null,
+  }
+}
+
 async function fetchSiteData(): Promise<SiteData> {
-  const [settings, facilitiesRes, servicesRes, galleryRes] = await Promise.all([
+  const [settings, facilitiesRes, servicesRes, galleryRes, contactsRes] = await Promise.all([
     fetchSiteSettings(),
     fetchFacilities(),
-    supabase.from('services').select('*').order('sort_order', { ascending: true }),
+    fetchActiveServices(),
     fetchGalleryItems(),
+    fetchManagementContacts(),
   ])
 
-  const contactsRes = await fetchManagementContacts(settings)
-
-  if (servicesRes.error) {
-    console.warn('[useSiteData] services:', servicesRes.error.message)
-  }
-  if (galleryRes.error) {
-    console.warn('[useSiteData] gallery_items:', galleryRes.error)
-  }
-  if (contactsRes.error) {
-    console.warn('[useSiteData] contacts:', contactsRes.error)
-  }
-
-  const taggedServices =
-    !servicesRes.error && Array.isArray(servicesRes.data)
-      ? (servicesRes.data as ServiceRow[])
-          .map(withNormalizedCategory)
-          .filter((row) => isServiceActive(row))
-          .filter((row) => {
-            const cat = String(row.category ?? '').toLowerCase()
-            return cat === 'service' || cat === 'services'
-          })
-      : []
-
-  const allActiveServices =
-    !servicesRes.error && Array.isArray(servicesRes.data)
-      ? (servicesRes.data as ServiceRow[])
-          .map(withNormalizedCategory)
-          .filter((row) => isServiceActive(row))
-      : []
-
-  // Prefer explicitly tagged services; otherwise show every active services row from Supabase.
-  const services = taggedServices.length > 0 ? taggedServices : allActiveServices
+  if (facilitiesRes.error) console.warn('[useSiteData] facilities:', facilitiesRes.error)
+  if (servicesRes.error) console.warn('[useSiteData] services:', servicesRes.error)
+  if (galleryRes.error) console.warn('[useSiteData] gallery_items:', galleryRes.error)
+  if (contactsRes.error) console.warn('[useSiteData] contacts:', contactsRes.error)
 
   return {
     settings,
     facilities: facilitiesRes.items,
-    services,
+    services: servicesRes.items,
     gallery: galleryRes.items,
     contacts: contactsRes.items,
   }
@@ -129,7 +156,6 @@ export function useSiteData(): SiteDataState {
     }
   }, [])
 
-  // Fresh load on mount and every public route change
   useEffect(() => {
     setLoading(true)
     void refresh()
@@ -148,6 +174,9 @@ export function useSiteData(): SiteDataState {
         void refresh()
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery_items' }, () => {
+        void refresh()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery' }, () => {
         void refresh()
       })
       .on(

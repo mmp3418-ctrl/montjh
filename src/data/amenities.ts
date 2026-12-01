@@ -190,6 +190,7 @@ export function buildSeedAmenities(now = new Date().toISOString()): ServiceRow[]
     title_en: item.title_en,
     description_ar: item.description_ar,
     description_en: item.description_en,
+    icon: item.icon_name,
     icon_name: item.icon_name,
     image_url: null,
     category: 'amenity',

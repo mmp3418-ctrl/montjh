@@ -9,8 +9,8 @@ export function validateContactForm(
 ): ContactFormErrors {
   const errors: ContactFormErrors = {}
 
-  if (!values.full_name.trim() || values.full_name.trim().length < 2) {
-    errors.full_name = errorsCopy.name
+  if (!values.name.trim() || values.name.trim().length < 2) {
+    errors.name = errorsCopy.name
   }
 
   if (!values.email.trim()) {

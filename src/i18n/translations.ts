@@ -51,6 +51,7 @@ export interface Dictionary {
     formName: string
     formEmail: string
     formPhone: string
+    formSubject: string
     formMessage: string
     formSubmit: string
     formSubmitting: string
@@ -143,6 +144,7 @@ export const translations: Record<Language, Dictionary> = {
       formName: 'الاسم الكامل',
       formEmail: 'البريد الإلكتروني',
       formPhone: 'رقم الهاتف',
+      formSubject: 'الموضوع',
       formMessage: 'الرسالة',
       formSubmit: 'إرسال',
       formSubmitting: 'جاري الإرسال...',
@@ -233,6 +235,7 @@ export const translations: Record<Language, Dictionary> = {
       formName: 'Full name',
       formEmail: 'Email',
       formPhone: 'Phone',
+      formSubject: 'Subject',
       formMessage: 'Message',
       formSubmit: 'Send',
       formSubmitting: 'Sending...',

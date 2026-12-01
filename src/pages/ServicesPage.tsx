@@ -1,4 +1,4 @@
-import type { FC } from 'react'
+﻿import type { FC } from 'react'
 import EmptyState from '../components/EmptyState'
 import FacilityCard from '../components/FacilityCard'
 import SectionHeading from '../components/SectionHeading'

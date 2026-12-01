@@ -90,7 +90,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
       title_en: item.title_en,
       description_ar: item.description_ar ?? '',
       description_en: item.description_en ?? '',
-      icon_name: item.icon_name || 'BriefcaseBusiness',
+      icon_name: item.icon || item.icon_name || 'BriefcaseBusiness',
       category: normalizeServiceCategory(item.category),
       is_active: isServiceActive(item),
       sort_order: item.sort_order ?? 0,
@@ -112,6 +112,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
         title_en: editing.title_en.trim(),
         description_ar: editing.description_ar.trim() || null,
         description_en: editing.description_en.trim() || null,
+        icon: editing.icon_name,
         icon_name: editing.icon_name,
         category: editing.category,
         is_active: editing.is_active,
@@ -190,6 +191,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
         title_en: def.title_en,
         description_ar: def.description_ar,
         description_en: def.description_en,
+        icon: def.icon_name,
         icon_name: def.icon_name,
         category: 'amenity',
         is_active: true,
@@ -372,7 +374,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
             >
               <div className="flex min-w-0 items-start gap-3">
                 <div className="icon-chip inline-flex rounded-xl p-2.5">
-                  <ServiceIcon name={item.icon_name} className="h-5 w-5" />
+                  <ServiceIcon name={item.icon || item.icon_name} className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
                   <p className="truncate font-bold text-[var(--text-primary)]">{item.title_ar}</p>

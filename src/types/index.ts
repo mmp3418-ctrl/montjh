@@ -10,9 +10,10 @@ export interface NavItem {
 }
 
 export interface ContactFormData {
-  full_name: string
+  name: string
   email: string
   phone: string
+  subject: string
   message: string
 }
 

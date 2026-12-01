@@ -5,14 +5,10 @@ import FacilitiesOverview from '../components/FacilitiesOverview'
 import Hero from '../components/Hero'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
-import { pickLocale } from '../utils/locale'
 
 const HomePage: FC = () => {
   const { language, t } = useLanguage()
-  const { settings, facilities, services } = useSite()
-
-  const vision = pickLocale(language, settings.vision_ar, settings.vision_en)
-  const mission = pickLocale(language, settings.mission_ar, settings.mission_en)
+  const { facilities, services } = useSite()
   const Arrow = language === 'ar' ? ArrowLeft : ArrowRight
 
   return (
@@ -39,9 +35,6 @@ const HomePage: FC = () => {
                   <Trees size={20} />
                 </div>
                 <h3 className="text-lg font-bold text-[var(--text-primary)]">{t.nav.facilities}</h3>
-                {vision ? (
-                  <p className="mt-3 flex-1 text-sm leading-7 text-[var(--text-secondary)]">{vision}</p>
-                ) : null}
                 <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-sky">
                   {facilities.length} {t.home.itemsLabel}
                   <Arrow size={14} />
@@ -57,9 +50,6 @@ const HomePage: FC = () => {
                   <Sparkles size={20} />
                 </div>
                 <h3 className="text-lg font-bold text-[var(--text-primary)]">{t.nav.services}</h3>
-                {mission ? (
-                  <p className="mt-3 flex-1 text-sm leading-7 text-[var(--text-secondary)]">{mission}</p>
-                ) : null}
                 <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-sky">
                   {services.length} {t.home.itemsLabel}
                   <Arrow size={14} />

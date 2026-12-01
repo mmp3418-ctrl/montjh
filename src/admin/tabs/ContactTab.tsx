@@ -209,11 +209,16 @@ const ContactTab: FC<ContactTabProps> = ({ dict, onToast }) => {
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="font-bold text-[var(--text-primary)]">{message.full_name}</p>
+                      <p className="font-bold text-[var(--text-primary)]">
+                        {message.name || message.full_name}
+                      </p>
                       <p className="mt-1 text-sm text-[var(--text-muted)]" dir="ltr">
                         {message.email}
                         {message.phone ? ` · ${message.phone}` : ''}
                       </p>
+                      {message.subject ? (
+                        <p className="mt-1 text-sm font-semibold text-sky">{message.subject}</p>
+                      ) : null}
                       <p className="mt-1 text-xs text-[var(--text-muted)]" dir="ltr">
                         {new Date(message.created_at).toLocaleString()}
                       </p>
