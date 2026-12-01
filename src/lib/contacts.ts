@@ -18,8 +18,6 @@ function toChannel(row: Record<string, unknown>): ContactChannel | null {
   const value = String(row.value ?? row.phone ?? row.email ?? row.whatsapp ?? '').trim()
   if (!value) return null
 
-  const labelAr = String(row.label_ar ?? row.name_ar ?? row.type ?? 'Contact')
-  const labelEn = String(row.label_en ?? row.name_en ?? row.type ?? 'Contact')
   const type = normalizeType(
     (row.type as string | null) ??
       (row.email ? 'email' : null) ??
@@ -27,6 +25,10 @@ function toChannel(row: Record<string, unknown>): ContactChannel | null {
       (row.phone ? 'phone' : null) ??
       'other',
   )
+
+  // Prefer human labels from DB; never fall back to raw type/column names here.
+  const labelAr = String(row.label_ar ?? row.name_ar ?? '').trim()
+  const labelEn = String(row.label_en ?? row.name_en ?? '').trim()
 
   return {
     id: String(row.id ?? ''),

@@ -2,6 +2,7 @@ import type { FC } from 'react'
 import EmptyState from './EmptyState'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
+import { firstCleanText } from '../utils/displayText'
 import { pickLocale } from '../utils/locale'
 import { resolveSiteName } from '../utils/siteSettings'
 
@@ -9,8 +10,12 @@ const FacilitiesOverview: FC = () => {
   const { language, t } = useLanguage()
   const { settings } = useSite()
 
-  const heading = pickLocale(language, settings.about_title_ar, settings.about_title_en)
-  const overview = pickLocale(language, settings.about_text_ar, settings.about_text_en)
+  const heading = firstCleanText(
+    pickLocale(language, settings.about_title_ar, settings.about_title_en),
+  )
+  const overview = firstCleanText(
+    pickLocale(language, settings.about_text_ar, settings.about_text_en),
+  )
   const siteName = resolveSiteName(settings)
 
   if (!heading && !overview) {

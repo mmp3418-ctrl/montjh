@@ -14,7 +14,6 @@ import {
   insertGalleryImage,
 } from '../../lib/gallery'
 import { deleteMediaByPublicUrl, uploadMediaFile } from '../../lib/storage'
-import { MEDIA_BUCKET, SUPABASE_URL } from '../../lib/supabase'
 import type { GalleryItem } from '../../types'
 import type { AdminDictionary } from '../i18n'
 import type { ToastState } from '../components/AdminToast'
@@ -77,7 +76,7 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
       for (let i = 0; i < list.length; i += 1) {
         const file = list[i]
         if (!file) continue
-        setProgressLabel(`${i + 1}/${list.length}: ${file.name}`)
+        setProgressLabel(`${i + 1}/${list.length}`)
 
         const { publicUrl } = await uploadMediaFile('gallery', file)
         const inserted = await insertGalleryImage({
@@ -86,9 +85,7 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
         })
 
         if (inserted.error) {
-          throw new Error(
-            `Storage upload OK, but DB insert failed: ${inserted.error}. Public URL: ${publicUrl}`,
-          )
+          throw new Error(`${dict.error}: ${inserted.error}`)
         }
 
         if (inserted.item) {
@@ -99,10 +96,7 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
       onToast({ type: 'success', message: dict.saved })
       await load()
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : `${dict.error} (bucket: ${MEDIA_BUCKET}, project: ${SUPABASE_URL})`
+      const message = err instanceof Error ? err.message : dict.error
       setPageError(message)
       onToast({ type: 'error', message })
     } finally {
@@ -250,15 +244,6 @@ const GalleryTab: FC<GalleryTabProps> = ({ dict, onToast }) => {
                 />
               </div>
               <div className="space-y-2 p-3">
-                {item.image_url ? (
-                  <p
-                    className="truncate text-[10px] text-[var(--text-muted)]"
-                    dir="ltr"
-                    title={item.image_url}
-                  >
-                    {item.image_url}
-                  </p>
-                ) : null}
                 <button
                   type="button"
                   onClick={() => void handleDelete(item)}

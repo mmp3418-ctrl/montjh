@@ -15,6 +15,7 @@ import { useSite } from '../context/SiteDataContext'
 import { channelHref, type ContactChannel } from '../lib/contacts'
 import { supabase } from '../lib/supabase'
 import type { ContactFormData, ContactFormErrors } from '../types'
+import { contactTypeLabel, firstCleanText } from '../utils/displayText'
 import { pickLocale } from '../utils/locale'
 import { toMapEmbedUrl } from '../utils/siteSettings'
 import { hasFormErrors, validateContactForm } from '../utils/validation'
@@ -111,9 +112,12 @@ const ContactPage: FC = () => {
     'w-full min-h-12 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none transition-[border-color,box-shadow,background-color] duration-[var(--motion-duration)] ease-[var(--motion-smooth)] placeholder:text-[var(--text-muted)] focus:border-[var(--glass-border-hover)] focus:ring-2 focus:ring-sky/35'
 
   const renderChannel = (channel: ContactChannel) => {
-    const label = pickLocale(language, channel.label_ar, channel.label_en)
+    const label =
+      firstCleanText(pickLocale(language, channel.label_ar, channel.label_en)) ||
+      contactTypeLabel(channel.type, language)
     const href = channelHref(channel)
     const Icon = channelIcon(channel.type)
+    const value = channel.value.trim()
 
     return (
       <li key={channel.id} className="glass-card rounded-2xl p-5 sm:p-6">
@@ -131,11 +135,11 @@ const ContactPage: FC = () => {
             className="relative z-[1] mt-2 inline-block break-all text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
             dir="ltr"
           >
-            {channel.value}
+            {value}
           </a>
         ) : (
           <p className="relative z-[1] mt-2 text-sm font-semibold text-[var(--text-primary)]" dir="ltr">
-            {channel.value}
+            {value}
           </p>
         )}
       </li>

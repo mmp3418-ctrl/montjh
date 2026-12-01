@@ -3,7 +3,7 @@ import { useEffect, useState, type ChangeEvent, type FC, type FormEvent } from '
 import SafeImage from '../../components/SafeImage'
 import { seedSettings } from '../../data/seedContent'
 import { deleteMediaByPublicUrl, uploadMediaFile } from '../../lib/storage'
-import { MEDIA_BUCKET, supabase } from '../../lib/supabase'
+import { supabase } from '../../lib/supabase'
 import type { SiteSettings } from '../../types'
 import { mergeSettings } from '../../utils/siteSettings'
 import type { AdminDictionary } from '../i18n'
@@ -137,9 +137,7 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
       onToast({
         type: 'error',
         message:
-          err instanceof Error
-            ? err.message
-            : `${dict.error} (bucket: ${MEDIA_BUCKET})`,
+          err instanceof Error ? err.message : dict.error,
       })
     } finally {
       setUploadingHero(false)
@@ -170,10 +168,7 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
     } catch (err) {
       onToast({
         type: 'error',
-        message:
-          err instanceof Error
-            ? err.message
-            : `${dict.error} (bucket: ${MEDIA_BUCKET})`,
+        message: err instanceof Error ? err.message : dict.error,
       })
     } finally {
       setUploadingLogo(false)
@@ -403,25 +398,25 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
         </p>
         <div className="grid gap-4 md:grid-cols-2">
           <AdminTextarea
-            label="Hero Title (AR)"
+            label="Main Title (AR)"
             value={form.hero_title_ar}
             onChange={(e) => updateField('hero_title_ar', e.target.value)}
             dir="rtl"
           />
           <AdminTextarea
-            label="Hero Title (EN)"
+            label="Main Title (EN)"
             value={form.hero_title_en}
             onChange={(e) => updateField('hero_title_en', e.target.value)}
             dir="ltr"
           />
           <AdminTextarea
-            label="Hero Subtitle (AR)"
+            label="Supporting Text (AR)"
             value={form.hero_subtitle_ar}
             onChange={(e) => updateField('hero_subtitle_ar', e.target.value)}
             dir="rtl"
           />
           <AdminTextarea
-            label="Hero Subtitle (EN)"
+            label="Supporting Text (EN)"
             value={form.hero_subtitle_en}
             onChange={(e) => updateField('hero_subtitle_en', e.target.value)}
             dir="ltr"

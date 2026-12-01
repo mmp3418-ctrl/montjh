@@ -13,7 +13,7 @@ export interface Dictionary {
     closeMenu: string
     menuLabel: string
   }
-  hero: {
+  homeCta: {
     ctaPrimary: string
     ctaSecondary: string
   }
@@ -105,7 +105,7 @@ export const translations: Record<Language, Dictionary> = {
       closeMenu: 'إغلاق القائمة',
       menuLabel: 'القائمة',
     },
-    hero: {
+    homeCta: {
       ctaPrimary: 'استكشف المرافق',
       ctaSecondary: 'تواصل معنا',
     },
@@ -196,7 +196,7 @@ export const translations: Record<Language, Dictionary> = {
       closeMenu: 'Close menu',
       menuLabel: 'Menu',
     },
-    hero: {
+    homeCta: {
       ctaPrimary: 'Explore Facilities',
       ctaSecondary: 'Contact Us',
     },

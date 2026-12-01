@@ -4,35 +4,38 @@ import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
 import { isHttpImageUrl } from '../lib/storage'
+import { firstCleanText } from '../utils/displayText'
 import { pickLocale } from '../utils/locale'
 import { resolveBrandTitle, resolveSiteName } from '../utils/siteSettings'
 
 const Hero: FC = () => {
   const { t, language } = useLanguage()
   const { settings } = useSite()
-  const heroImage = (settings.hero_bg_url || settings.hero_image_url)?.trim() || ''
-  const [heroImageFailed, setHeroImageFailed] = useState(false)
-  const showHeroImage = isHttpImageUrl(heroImage) && !heroImageFailed
+  const backgroundImage = (settings.hero_bg_url || settings.hero_image_url)?.trim() || ''
+  const [backgroundFailed, setBackgroundFailed] = useState(false)
+  const showBackground = isHttpImageUrl(backgroundImage) && !backgroundFailed
   const siteName = resolveSiteName(settings)
 
   useEffect(() => {
-    setHeroImageFailed(false)
-  }, [heroImage])
+    setBackgroundFailed(false)
+  }, [backgroundImage])
 
   const title = resolveBrandTitle(language, settings)
-  const subtitle = pickLocale(language, settings.hero_subtitle_ar, settings.hero_subtitle_en)
+  const subtitle = firstCleanText(
+    pickLocale(language, settings.hero_subtitle_ar, settings.hero_subtitle_en),
+  )
 
   return (
     <section className="relative flex min-h-dvh items-end overflow-hidden pb-16 pt-28 sm:pb-20 md:items-center md:pb-28 md:pt-32">
       <div className="absolute inset-0" style={{ backgroundImage: 'var(--hero-gradient)' }} />
 
-      {showHeroImage ? (
+      {showBackground ? (
         <img
-          key={heroImage}
-          src={heroImage}
+          key={backgroundImage}
+          src={backgroundImage}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
-          onError={() => setHeroImageFailed(true)}
+          onError={() => setBackgroundFailed(true)}
           decoding="async"
         />
       ) : null}
@@ -42,7 +45,7 @@ const Hero: FC = () => {
       <div className="pointer-events-none absolute end-0 bottom-10 h-80 w-80 rounded-full bg-sky/20 blur-[110px]" />
       <div
         className={`absolute inset-0 bg-gradient-to-b from-brand-deep/25 via-transparent to-brand-deep/85 ${
-          showHeroImage ? 'bg-brand-deep/55' : ''
+          showBackground ? 'bg-brand-deep/55' : ''
         }`}
       />
 
@@ -70,7 +73,7 @@ const Hero: FC = () => {
               to="/facilities"
               className="btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold sm:w-auto"
             >
-              {t.hero.ctaPrimary}
+              {t.homeCta.ctaPrimary}
               <ArrowRight
                 size={16}
                 className={`shrink-0 opacity-85 ${language === 'ar' ? 'rotate-180' : ''}`}
@@ -80,7 +83,7 @@ const Hero: FC = () => {
               to="/contact"
               className="btn-secondary inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 py-3.5 text-sm font-bold sm:w-auto"
             >
-              {t.hero.ctaSecondary}
+              {t.homeCta.ctaSecondary}
             </Link>
           </div>
         </div>

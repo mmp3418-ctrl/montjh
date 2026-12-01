@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 import type { Language, ServiceRow } from '../types'
 import { isHttpImageUrl } from '../lib/storage'
+import { firstCleanText } from '../utils/displayText'
 import { pickLocale } from '../utils/locale'
 import SafeImage from './SafeImage'
 import ServiceIcon from './ServiceIcon'
@@ -27,8 +28,12 @@ const FacilityCard: FC<FacilityCardProps> = ({
   index,
   showIndex = true,
 }) => {
-  const title = pickLocale(language, item.title_ar, item.title_en)
-  const description = pickLocale(language, item.description_ar, item.description_en)
+  const title =
+    firstCleanText(pickLocale(language, item.title_ar, item.title_en)) ||
+    (language === 'ar' ? 'مرفق' : 'Facility')
+  const description = firstCleanText(
+    pickLocale(language, item.description_ar, item.description_en),
+  )
   const image = item.image_url?.trim() || ''
   const hasImage = isHttpImageUrl(image)
   const iconName = item.icon || item.icon_name

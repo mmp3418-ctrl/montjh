@@ -1,6 +1,7 @@
 import { BRAND_NAME } from '../data/content'
 import type { SiteSettings } from '../types'
-import { firstText, hasText } from './locale'
+import { cleanDisplayText } from './displayText'
+import { hasText } from './locale'
 
 function textOrNull(value: string | null | undefined): string | null {
   return hasText(value) ? value!.trim() : null
@@ -125,18 +126,16 @@ export function resolveLogoUrl(
 
 /** Display name — site_name from DB, else brand constant. */
 export function resolveSiteName(settings: Pick<SiteSettings, 'site_name'>): string {
-  return textOrNull(settings.site_name) || BRAND_NAME
+  return cleanDisplayText(settings.site_name) || BRAND_NAME
 }
 
 export function resolveBrandTitle(
   language: 'ar' | 'en',
   settings: Pick<SiteSettings, 'hero_title_ar' | 'hero_title_en' | 'site_name'>,
 ): string {
-  const fromHero = firstText(
-    language === 'ar' ? settings.hero_title_ar : settings.hero_title_en,
-    language === 'ar' ? settings.hero_title_en : settings.hero_title_ar,
-  )
-  return fromHero || resolveSiteName(settings)
+  const primary = language === 'ar' ? settings.hero_title_ar : settings.hero_title_en
+  const secondary = language === 'ar' ? settings.hero_title_en : settings.hero_title_ar
+  return cleanDisplayText(primary) || cleanDisplayText(secondary) || resolveSiteName(settings)
 }
 
 export function toMapEmbedUrl(mapUrl: string | null | undefined): string | null {

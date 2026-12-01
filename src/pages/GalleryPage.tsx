@@ -5,6 +5,7 @@ import SafeImage from '../components/SafeImage'
 import SectionHeading from '../components/SectionHeading'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
+import { firstCleanText } from '../utils/displayText'
 import { pickLocale } from '../utils/locale'
 
 const GalleryPage: FC = () => {
@@ -51,14 +52,18 @@ const GalleryPage: FC = () => {
     }
   }, [lightboxIndex, closeLightbox, language, showNext, showPrev])
 
+  const resolveCaption = (item: (typeof cards)[number]): string | null =>
+    firstCleanText(
+      item.title,
+      pickLocale(language, item.title_ar, item.title_en),
+      item.category,
+      item.category_en,
+      item.category_ar,
+    )
+
   const active = lightboxIndex != null ? cards[lightboxIndex] : null
-  const title = active
-    ? active.title ||
-      pickLocale(language, active.title_ar, active.title_en) ||
-      active.category ||
-      active.category_en ||
-      active.category_ar
-    : null
+  const activeCaption = active ? resolveCaption(active) : null
+  const photoFallback = language === 'ar' ? 'صورة' : 'Photo'
 
   return (
     <section className="section-pad relative overflow-hidden pt-28 sm:pt-32">
@@ -72,24 +77,20 @@ const GalleryPage: FC = () => {
         ) : (
           <ul className="cards-grid mt-10 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {cards.map((item, index) => {
-              const caption =
-                item.title ||
-                pickLocale(language, item.title_ar, item.title_en) ||
-                item.category ||
-                item.category_en ||
-                item.category_ar ||
-                ''
+              const caption = resolveCaption(item)
+              const altText = caption || `${photoFallback} ${index + 1}`
               return (
                 <li key={item.id}>
                   <button
                     type="button"
                     onClick={() => setLightboxIndex(index)}
                     className="gallery-frame group relative block w-full overflow-hidden rounded-2xl border-2 border-[var(--glass-border)] text-start transition hover:border-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky/60"
+                    aria-label={altText}
                   >
                     <span className="relative block aspect-[4/3]">
                       <SafeImage
                         src={item.image_url}
-                        alt={caption || ''}
+                        alt={altText}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                         loading="lazy"
                         fallback={
@@ -163,12 +164,14 @@ const GalleryPage: FC = () => {
             <div className="relative aspect-[16/10] w-full">
               <SafeImage
                 src={active.image_url}
-                alt={title || ''}
+                alt={activeCaption || `${photoFallback} ${lightboxIndex + 1}`}
                 className="h-full w-full object-contain"
               />
             </div>
             <div className="flex items-center justify-between gap-3 px-4 py-3 text-sm text-white/85">
-              <p className="truncate font-semibold">{title || t.gallery.title}</p>
+              <p className="truncate font-semibold">
+                {activeCaption || `${photoFallback} ${lightboxIndex + 1}`}
+              </p>
               <p className="shrink-0 font-display text-xs tracking-wide text-sky">
                 {lightboxIndex + 1} / {cards.length}
               </p>
