@@ -1,12 +1,13 @@
 import { ExternalLink, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react'
 import { useMemo, useState, type ChangeEvent, type FC, type FormEvent } from 'react'
+import EmptyState from '../components/EmptyState'
 import SectionHeading from '../components/SectionHeading'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
-import { MAP_EXTERNAL_URL, toMapEmbedUrl } from '../data/seedContent'
 import { supabase } from '../lib/supabase'
 import type { ContactFormData, ContactFormErrors } from '../types'
 import { pickLocale, toTelHref } from '../utils/locale'
+import { toMapEmbedUrl } from '../utils/siteSettings'
 import { hasFormErrors, validateContactForm } from '../utils/validation'
 
 const initialValues: ContactFormData = {
@@ -37,10 +38,11 @@ const ContactPage: FC = () => {
   )
   const phone = (primary?.phone ?? settings.phone)?.trim() || ''
   const email = (primary?.email ?? settings.email)?.trim() || ''
-  const whatsapp = (primary?.whatsapp ?? settings.whatsapp)?.trim() || phone
+  const whatsapp = (primary?.whatsapp ?? settings.whatsapp)?.trim() || ''
   const whatsappHref = useMemo(() => toWhatsAppHref(whatsapp), [whatsapp])
-  const mapExternal = (primary?.map_url ?? settings.map_url)?.trim() || MAP_EXTERNAL_URL
-  const mapEmbed = toMapEmbedUrl(primary?.map_url ?? settings.map_url)
+  const mapExternal = (primary?.map_url ?? settings.map_url)?.trim() || ''
+  const mapEmbed = toMapEmbedUrl(mapExternal)
+  const hasChannels = Boolean(address || phone || email || whatsappHref || contacts.length > 0)
 
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -92,129 +94,145 @@ const ContactPage: FC = () => {
       <div className="container-site relative">
         <SectionHeading eyebrow={t.contact.eyebrow} title={t.contact.title} />
 
-        {contacts.length > 0 ? (
-          <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {contacts.map((person) => {
-              const name = pickLocale(language, person.name_ar, person.name_en)
-              const role = pickLocale(language, person.role_ar, person.role_en)
-              return (
-                <li key={person.id} className="glass-card rounded-2xl p-5">
-                  <p className="text-sm font-bold text-[var(--text-primary)]">{name}</p>
-                  {role ? (
-                    <p className="mt-1 text-xs text-[var(--text-muted)]">{role}</p>
-                  ) : null}
-                  {person.phone ? (
-                    <a
-                      href={toTelHref(person.phone)}
-                      className="mt-3 inline-flex text-sm font-semibold text-sky"
-                      dir="ltr"
-                    >
-                      {person.phone}
-                    </a>
-                  ) : null}
-                </li>
-              )
-            })}
-          </ul>
-        ) : null}
-
-        <div className="cards-grid mt-10 grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
-          <div className="glass-card rounded-2xl p-5 sm:p-6">
-            <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
-              <MapPin size={18} />
-            </div>
-            <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
-              {t.contact.address}
-            </p>
-            <p className="relative z-[1] mt-2 text-sm font-semibold leading-7 text-[var(--text-primary)]">
-              {address}
-            </p>
+        {!hasChannels ? (
+          <div className="mt-10">
+            <EmptyState message={t.empty.noContacts} />
           </div>
+        ) : (
+          <>
+            {contacts.length > 0 ? (
+              <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {contacts.map((person) => {
+                  const name = pickLocale(language, person.name_ar, person.name_en)
+                  const role = pickLocale(language, person.role_ar, person.role_en)
+                  return (
+                    <li key={person.id} className="glass-card rounded-2xl p-5">
+                      <p className="text-sm font-bold text-[var(--text-primary)]">{name}</p>
+                      {role ? (
+                        <p className="mt-1 text-xs text-[var(--text-muted)]">{role}</p>
+                      ) : null}
+                      {person.phone ? (
+                        <a
+                          href={toTelHref(person.phone)}
+                          className="mt-3 inline-flex text-sm font-semibold text-sky"
+                          dir="ltr"
+                        >
+                          {person.phone}
+                        </a>
+                      ) : null}
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : null}
 
-          <div className="glass-card rounded-2xl p-5 sm:p-6">
-            <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
-              <Phone size={18} />
-            </div>
-            <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
-              {t.contact.phone}
-            </p>
-            <a
-              href={toTelHref(phone)}
-              className="relative z-[1] mt-2 inline-block text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
-              dir="ltr"
-            >
-              {phone}
-            </a>
-          </div>
+            <div className="cards-grid mt-10 grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
+              {address ? (
+                <div className="glass-card rounded-2xl p-5 sm:p-6">
+                  <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
+                    <MapPin size={18} />
+                  </div>
+                  <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
+                    {t.contact.address}
+                  </p>
+                  <p className="relative z-[1] mt-2 text-sm font-semibold leading-7 text-[var(--text-primary)]">
+                    {address}
+                  </p>
+                </div>
+              ) : null}
 
-          <div className="glass-card rounded-2xl p-5 sm:p-6">
-            <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
-              <Mail size={18} />
-            </div>
-            <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
-              {t.contact.email}
-            </p>
-            <a
-              href={`mailto:${email}`}
-              className="relative z-[1] mt-2 inline-block break-all text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
-              dir="ltr"
-            >
-              {email}
-            </a>
-          </div>
+              {phone ? (
+                <div className="glass-card rounded-2xl p-5 sm:p-6">
+                  <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
+                    <Phone size={18} />
+                  </div>
+                  <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
+                    {t.contact.phone}
+                  </p>
+                  <a
+                    href={toTelHref(phone)}
+                    className="relative z-[1] mt-2 inline-block text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
+                    dir="ltr"
+                  >
+                    {phone}
+                  </a>
+                </div>
+              ) : null}
 
-          <div className="glass-card rounded-2xl p-5 sm:p-6">
-            <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
-              <MessageCircle size={18} />
+              {email ? (
+                <div className="glass-card rounded-2xl p-5 sm:p-6">
+                  <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
+                    <Mail size={18} />
+                  </div>
+                  <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
+                    {t.contact.email}
+                  </p>
+                  <a
+                    href={`mailto:${email}`}
+                    className="relative z-[1] mt-2 inline-block break-all text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
+                    dir="ltr"
+                  >
+                    {email}
+                  </a>
+                </div>
+              ) : null}
+
+              {whatsappHref ? (
+                <div className="glass-card rounded-2xl p-5 sm:p-6">
+                  <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
+                    <MessageCircle size={18} />
+                  </div>
+                  <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
+                    WhatsApp
+                  </p>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="relative z-[1] mt-2 inline-block text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
+                    dir="ltr"
+                  >
+                    {whatsapp}
+                  </a>
+                </div>
+              ) : null}
             </div>
-            <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
-              WhatsApp
-            </p>
-            {whatsappHref ? (
+          </>
+        )}
+
+        {mapEmbed && mapExternal ? (
+          <div className="overview-card glass mt-8 overflow-hidden rounded-2xl border border-[var(--glass-border)]">
+            <div className="flex flex-col gap-3 border-b border-[var(--glass-border)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-5">
+              <div>
+                <h3 className="text-base font-bold tracking-tight text-[var(--text-primary)]">
+                  {t.contact.mapTitle}
+                </h3>
+                {address ? (
+                  <p className="mt-0.5 text-xs text-[var(--text-muted)] sm:text-sm">{address}</p>
+                ) : null}
+              </div>
               <a
-                href={whatsappHref}
+                href={mapExternal}
                 target="_blank"
                 rel="noreferrer"
-                className="relative z-[1] mt-2 inline-block text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
-                dir="ltr"
+                className="btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold"
               >
-                {whatsapp}
+                {t.contact.openMaps}
+                <ExternalLink size={14} />
               </a>
-            ) : (
-              <p className="relative z-[1] mt-2 text-sm text-[var(--text-muted)]">—</p>
-            )}
-          </div>
-        </div>
-
-        <div className="overview-card glass mt-8 overflow-hidden rounded-2xl border border-[var(--glass-border)]">
-          <div className="flex flex-col gap-3 border-b border-[var(--glass-border)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-5">
-            <div>
-              <h3 className="text-base font-bold tracking-tight text-[var(--text-primary)]">
-                {t.contact.mapTitle}
-              </h3>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)] sm:text-sm">{address}</p>
             </div>
-            <a
-              href={mapExternal}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold"
-            >
-              {t.contact.openMaps}
-              <ExternalLink size={14} />
-            </a>
+            <div className="relative aspect-[16/11] w-full bg-[var(--bg-deep)] sm:aspect-[16/9]">
+              <iframe
+                title={t.contact.mapTitle}
+                src={mapEmbed}
+                className="absolute inset-0 h-full w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
           </div>
-          <div className="relative aspect-[16/11] w-full bg-[var(--bg-deep)] sm:aspect-[16/9]">
-            <iframe
-              title={t.contact.mapTitle}
-              src={mapEmbed}
-              className="absolute inset-0 h-full w-full border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
-          </div>
-        </div>
+        ) : null}
 
         <form
           onSubmit={(event) => {

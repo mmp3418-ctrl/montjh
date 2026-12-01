@@ -10,7 +10,7 @@ const Footer: FC = () => {
   const { t } = useLanguage()
   const { settings } = useSite()
   const year = new Date().getFullYear()
-  const email = settings.email?.trim() || 'info@garden-city.com.ly'
+  const email = settings.email?.trim() || ''
 
   return (
     <footer className="border-t border-white/10 bg-green-gradient">
@@ -18,14 +18,16 @@ const Footer: FC = () => {
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <BrandLogo onDark />
-            <a
-              href={`mailto:${email}`}
-              className="mt-4 inline-flex items-center gap-2 text-sm text-white/80 transition hover:text-sky"
-              dir="ltr"
-            >
-              <Mail size={15} className="text-sky" aria-hidden="true" />
-              {email}
-            </a>
+            {email ? (
+              <a
+                href={`mailto:${email}`}
+                className="mt-4 inline-flex items-center gap-2 text-sm text-white/80 transition hover:text-sky"
+                dir="ltr"
+              >
+                <Mail size={15} className="text-sky" aria-hidden="true" />
+                {email}
+              </a>
+            ) : null}
           </div>
 
           <ul className="flex flex-wrap gap-x-4 gap-y-2">

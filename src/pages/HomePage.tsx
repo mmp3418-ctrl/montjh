@@ -39,9 +39,9 @@ const HomePage: FC = () => {
                   <Trees size={20} />
                 </div>
                 <h3 className="text-lg font-bold text-[var(--text-primary)]">{t.nav.facilities}</h3>
-                <p className="mt-3 flex-1 text-sm leading-7 text-[var(--text-secondary)]">
-                  {vision || t.home.facilitiesBlurb}
-                </p>
+                {vision ? (
+                  <p className="mt-3 flex-1 text-sm leading-7 text-[var(--text-secondary)]">{vision}</p>
+                ) : null}
                 <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-sky">
                   {facilities.length} {t.home.itemsLabel}
                   <Arrow size={14} />
@@ -57,9 +57,9 @@ const HomePage: FC = () => {
                   <Sparkles size={20} />
                 </div>
                 <h3 className="text-lg font-bold text-[var(--text-primary)]">{t.nav.services}</h3>
-                <p className="mt-3 flex-1 text-sm leading-7 text-[var(--text-secondary)]">
-                  {mission || t.home.servicesBlurb}
-                </p>
+                {mission ? (
+                  <p className="mt-3 flex-1 text-sm leading-7 text-[var(--text-secondary)]">{mission}</p>
+                ) : null}
                 <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-sky">
                   {services.length} {t.home.itemsLabel}
                   <Arrow size={14} />

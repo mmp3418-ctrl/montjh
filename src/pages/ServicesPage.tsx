@@ -17,7 +17,7 @@ const ServicesPage: FC = () => {
 
         {services.length === 0 ? (
           <div className="mt-10">
-            <EmptyState message={t.empty.noServices} />
+            <EmptyState message={t.empty.noItems} />
           </div>
         ) : (
           <ul className="cards-grid mt-10 grid-cols-1 md:grid-cols-2">

@@ -1,5 +1,3 @@
-import { AMENITY_DEFINITIONS } from '../data/amenities'
-import { seedServices } from '../data/seedContent'
 import type { FacilityRow, ServiceRow } from '../types'
 import { isServiceActive, normalizeServiceCategory, withNormalizedCategory } from '../utils/services'
 import { supabase } from './supabase'
@@ -34,31 +32,11 @@ function serviceToFacility(row: ServiceRow): FacilityRow {
   }
 }
 
-export function buildSeedFacilities(now = new Date().toISOString()): FacilityRow[] {
-  const amenities = AMENITY_DEFINITIONS.map((item) => ({
-    id: `facility-${item.key}`,
-    title_ar: item.title_ar,
-    title_en: item.title_en,
-    description_ar: item.description_ar,
-    description_en: item.description_en,
-    icon_name: item.icon_name,
-    image_url: null,
-    is_active: true,
-    sort_order: item.sort_order,
-    created_at: now,
-  }))
-
-  const recreation = seedServices
-    .map(withNormalizedCategory)
-    .filter((row) => normalizeServiceCategory(row.category) === 'recreation')
-    .map(serviceToFacility)
-
-  return [...recreation, ...amenities].sort((a, b) => a.sort_order - b.sort_order)
-}
-
 /**
- * Preferred: public.facilities.
- * Fallback: amenity/recreation rows in public.services, then local seed (19+recreation).
+ * Live facilities only from Supabase:
+ * 1) public.facilities (active rows)
+ * 2) else amenity/recreation rows in public.services
+ * Never invent seed/fake cards when both are empty.
  */
 export async function fetchFacilities(): Promise<{
   items: FacilityRow[]
@@ -69,11 +47,14 @@ export async function fetchFacilities(): Promise<{
     .select('*')
     .order('sort_order', { ascending: true })
 
-  if (!primary.error && Array.isArray(primary.data) && primary.data.length > 0) {
+  if (!primary.error && Array.isArray(primary.data)) {
     const items = (primary.data as Record<string, unknown>[])
       .map(toFacility)
-      .filter((row) => row.is_active !== false)
-    return { items, error: null }
+      .filter((row) => row.is_active !== false && (row.title_ar || row.title_en))
+    if (items.length > 0 || primary.data.length === 0) {
+      // Empty table → empty list (no seed). Non-empty → return active rows.
+      return { items, error: null }
+    }
   }
 
   if (primary.error && !/does not exist|could not find|PGRST205|42P01/i.test(primary.error.message)) {
@@ -94,10 +75,11 @@ export async function fetchFacilities(): Promise<{
       })
       .map(serviceToFacility)
 
-    if (items.length > 0) {
-      return { items, error: null }
-    }
+    return { items, error: null }
   }
 
-  return { items: buildSeedFacilities(), error: primary.error?.message ?? null }
+  return {
+    items: [],
+    error: primary.error?.message ?? servicesRes.error?.message ?? null,
+  }
 }

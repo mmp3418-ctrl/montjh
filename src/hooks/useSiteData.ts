@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { seedGallery, seedServices } from '../data/seedContent'
 import { fetchManagementContacts, type ContactChannel } from '../lib/contacts'
-import { buildSeedFacilities, fetchFacilities } from '../lib/facilities'
+import { fetchFacilities } from '../lib/facilities'
 import { fetchGalleryItems } from '../lib/gallery'
 import { supabase } from '../lib/supabase'
 import type { FacilityRow, GalleryItem, ServiceRow, SiteSettings } from '../types'
 import { filterServicesByCategory, withNormalizedCategory } from '../utils/services'
-import { mergeSettings } from '../utils/siteSettings'
+import { emptySettings, mergeSettings } from '../utils/siteSettings'
 
 export interface SiteData {
   settings: SiteSettings
@@ -41,7 +40,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
     .maybeSingle()
 
   if (first.error) {
-    console.warn('[useSiteData] site_settings fallback:', first.error.message)
+    console.warn('[useSiteData] site_settings:', first.error.message)
   }
 
   return mergeSettings((first.data as SiteSettings | null) ?? null)
@@ -68,25 +67,19 @@ async function fetchSiteData(): Promise<SiteData> {
   }
 
   const allServices =
-    !servicesRes.error && Array.isArray(servicesRes.data) && servicesRes.data.length > 0
+    !servicesRes.error && Array.isArray(servicesRes.data)
       ? (servicesRes.data as ServiceRow[]).map(withNormalizedCategory)
-      : seedServices.map(withNormalizedCategory)
+      : []
 
-  const servicesFromDb = filterServicesByCategory(allServices, 'service', { activeOnly: true })
-  const services =
-    servicesFromDb.length > 0
-      ? servicesFromDb
-      : filterServicesByCategory(seedServices, 'service', { activeOnly: true })
+  const services = filterServicesByCategory(allServices, 'service', { activeOnly: true })
 
-  const facilities =
-    facilitiesRes.items.length > 0 ? facilitiesRes.items : buildSeedFacilities()
-
-  const gallery =
-    !galleryRes.error && galleryRes.items.length > 0 ? galleryRes.items : seedGallery
+  const gallery = !galleryRes.error
+    ? galleryRes.items.filter((item) => Boolean(item.image_url?.trim()))
+    : []
 
   return {
     settings,
-    facilities,
+    facilities: facilitiesRes.items,
     services,
     gallery,
     contacts: contactsRes.items,
@@ -94,10 +87,10 @@ async function fetchSiteData(): Promise<SiteData> {
 }
 
 const emptyData = (): SiteData => ({
-  settings: mergeSettings(null),
-  facilities: buildSeedFacilities(),
-  services: filterServicesByCategory(seedServices, 'service'),
-  gallery: seedGallery,
+  settings: emptySettings(),
+  facilities: [],
+  services: [],
+  gallery: [],
   contacts: [],
 })
 

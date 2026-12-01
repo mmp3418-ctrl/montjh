@@ -1,11 +1,12 @@
 import type { FC } from 'react'
+import EmptyState from './EmptyState'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
 import { BRAND_NAME } from '../data/content'
 import { pickLocale } from '../utils/locale'
 
 const FacilitiesOverview: FC = () => {
-  const { language } = useLanguage()
+  const { language, t } = useLanguage()
   const { settings } = useSite()
 
   const heading = pickLocale(
@@ -18,6 +19,16 @@ const FacilitiesOverview: FC = () => {
     settings.complex_overview_ar,
     settings.complex_overview_en,
   )
+
+  if (!heading && !overview) {
+    return (
+      <section className="section-pad relative overflow-hidden">
+        <div className="container-site relative">
+          <EmptyState message={t.empty.noItems} />
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="section-pad relative overflow-hidden">
@@ -33,16 +44,20 @@ const FacilitiesOverview: FC = () => {
             >
               {BRAND_NAME}
             </p>
-            <h2 className="mt-3 max-w-4xl text-balance text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl md:text-4xl">
-              {heading}
-            </h2>
+            {heading ? (
+              <h2 className="mt-3 max-w-4xl text-balance text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl md:text-4xl">
+                {heading}
+              </h2>
+            ) : null}
           </div>
 
-          <div className="px-6 py-6 sm:px-8 sm:py-8 md:py-9">
-            <p className="max-w-4xl text-pretty text-sm leading-8 text-[var(--text-secondary)] sm:text-base sm:leading-9">
-              {overview}
-            </p>
-          </div>
+          {overview ? (
+            <div className="px-6 py-6 sm:px-8 sm:py-8 md:py-9">
+              <p className="max-w-4xl text-pretty text-sm leading-8 text-[var(--text-secondary)] sm:text-base sm:leading-9">
+                {overview}
+              </p>
+            </div>
+          ) : null}
         </article>
       </div>
     </section>

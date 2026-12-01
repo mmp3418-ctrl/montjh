@@ -55,6 +55,11 @@ export const supabase: SupabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON
     autoRefreshToken: true,
     detectSessionInUrl: true,
   },
+  global: {
+    headers: {
+      'Cache-Control': 'no-store',
+    },
+  },
   realtime: {
     params: {
       eventsPerSecond: 8,

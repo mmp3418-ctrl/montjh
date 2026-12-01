@@ -14,19 +14,25 @@ const FacilitiesPage: FC = () => {
   const title =
     pickLocale(language, settings.facilities_heading_ar, settings.facilities_heading_en) ||
     t.amenities.title
-  const description =
-    pickLocale(language, settings.facilities_intro_ar, settings.facilities_intro_en) ||
-    t.amenities.description
+  const description = pickLocale(
+    language,
+    settings.facilities_intro_ar,
+    settings.facilities_intro_en,
+  )
 
   return (
     <section className="section-pad relative overflow-hidden pt-28 sm:pt-32">
       <div className="pointer-events-none absolute start-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full bg-sky/12 blur-3xl" />
       <div className="container-site relative">
-        <SectionHeading eyebrow={t.amenities.eyebrow} title={title} description={description} />
+        <SectionHeading
+          eyebrow={t.amenities.eyebrow}
+          title={title}
+          description={description || undefined}
+        />
 
         {facilities.length === 0 ? (
           <div className="mt-10">
-            <EmptyState message={t.empty.noAmenities} />
+            <EmptyState message={t.empty.noItems} />
           </div>
         ) : (
           <ul className="cards-grid mt-10 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">

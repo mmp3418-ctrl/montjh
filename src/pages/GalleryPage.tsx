@@ -66,7 +66,7 @@ const GalleryPage: FC = () => {
 
         {cards.length === 0 ? (
           <div className="mt-10">
-            <EmptyState message={t.empty.noGallery} />
+            <EmptyState message={t.empty.noItems} />
           </div>
         ) : (
           <ul className="cards-grid mt-10 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">

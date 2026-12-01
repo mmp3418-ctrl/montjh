@@ -6,6 +6,7 @@ import { useSite } from '../context/SiteDataContext'
 import { BRAND_NAME } from '../data/content'
 import { isHttpImageUrl } from '../lib/storage'
 import { pickLocale } from '../utils/locale'
+import { resolveBrandTitle } from '../utils/siteSettings'
 
 const Hero: FC = () => {
   const { t, language } = useLanguage()
@@ -18,7 +19,7 @@ const Hero: FC = () => {
     setHeroImageFailed(false)
   }, [heroImage])
 
-  const title = pickLocale(language, settings.hero_title_ar, settings.hero_title_en)
+  const title = resolveBrandTitle(language, settings)
   const subtitle = pickLocale(language, settings.hero_subtitle_ar, settings.hero_subtitle_en)
 
   return (
@@ -58,9 +59,11 @@ const Hero: FC = () => {
             {title}
           </h1>
 
-          <p className="mt-5 max-w-2xl text-pretty text-sm leading-8 text-white/85 sm:mt-6 sm:text-base md:text-lg md:leading-9">
-            {subtitle}
-          </p>
+          {subtitle ? (
+            <p className="mt-5 max-w-2xl text-pretty text-sm leading-8 text-white/85 sm:mt-6 sm:text-base md:text-lg md:leading-9">
+              {subtitle}
+            </p>
+          ) : null}
 
           <div className="mt-8 flex w-full flex-col gap-3 sm:mt-10 sm:w-auto sm:flex-row sm:items-center">
             <Link

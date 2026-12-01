@@ -75,6 +75,7 @@ export interface Dictionary {
   }
   empty: {
     awaiting: string
+    noItems: string
     noServices: string
     noAmenities: string
     noGallery: string
@@ -166,10 +167,11 @@ export const translations: Record<Language, Dictionary> = {
     },
     empty: {
       awaiting: 'بانتظار المحتوى من لوحة التحكم',
-      noServices: 'لا توجد خدمات بعد',
-      noAmenities: 'لا توجد مرافق بعد',
-      noGallery: 'بانتظار رفع الصورة',
-      noContacts: 'لا توجد جهات اتصال بعد',
+      noItems: 'لا توجد عناصر مضافة حالياً',
+      noServices: 'لا توجد عناصر مضافة حالياً',
+      noAmenities: 'لا توجد عناصر مضافة حالياً',
+      noGallery: 'لا توجد عناصر مضافة حالياً',
+      noContacts: 'لا توجد عناصر مضافة حالياً',
       noMap: 'الخريطة ستظهر عند إضافة الرابط',
     },
     a11y: {
@@ -255,10 +257,11 @@ export const translations: Record<Language, Dictionary> = {
     },
     empty: {
       awaiting: 'Awaiting content from Dashboard',
-      noServices: 'No services yet',
-      noAmenities: 'No facilities yet',
-      noGallery: 'Awaiting photo upload',
-      noContacts: 'No management contacts yet',
+      noItems: 'No items added yet',
+      noServices: 'No items added yet',
+      noAmenities: 'No items added yet',
+      noGallery: 'No items added yet',
+      noContacts: 'No items added yet',
       noMap: 'Map appears once a link is added',
     },
     a11y: {
