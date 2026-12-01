@@ -1,5 +1,6 @@
-import { ExternalLink, Mail, MapPin, Phone, Send } from 'lucide-react'
-import { useState, type ChangeEvent, type FC, type FormEvent } from 'react'
+import { ExternalLink, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react'
+import { useMemo, useState, type ChangeEvent, type FC, type FormEvent } from 'react'
+import SectionHeading from '../components/SectionHeading'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
 import { MAP_EXTERNAL_URL, toMapEmbedUrl } from '../data/seedContent'
@@ -7,7 +8,6 @@ import { supabase } from '../lib/supabase'
 import type { ContactFormData, ContactFormErrors } from '../types'
 import { pickLocale, toTelHref } from '../utils/locale'
 import { hasFormErrors, validateContactForm } from '../utils/validation'
-import SectionHeading from './SectionHeading'
 
 const initialValues: ContactFormData = {
   full_name: '',
@@ -16,18 +16,31 @@ const initialValues: ContactFormData = {
   message: '',
 }
 
-const Contact: FC = () => {
+function toWhatsAppHref(value: string | null | undefined): string | null {
+  const digits = (value ?? '').replace(/\D/g, '')
+  if (!digits) return null
+  return `https://wa.me/${digits}`
+}
+
+const ContactPage: FC = () => {
   const { t, language } = useLanguage()
-  const { settings } = useSite()
+  const { settings, contacts } = useSite()
   const [values, setValues] = useState<ContactFormData>(initialValues)
   const [errors, setErrors] = useState<ContactFormErrors>({})
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
 
-  const address = pickLocale(language, settings.address_ar, settings.address_en)
-  const phone = settings.phone?.trim() || ''
-  const email = settings.email?.trim() || ''
-  const mapExternal = settings.map_url?.trim() || MAP_EXTERNAL_URL
-  const mapEmbed = toMapEmbedUrl(settings.map_url)
+  const primary = contacts[0]
+  const address = pickLocale(
+    language,
+    primary?.address_ar ?? settings.address_ar,
+    primary?.address_en ?? settings.address_en,
+  )
+  const phone = (primary?.phone ?? settings.phone)?.trim() || ''
+  const email = (primary?.email ?? settings.email)?.trim() || ''
+  const whatsapp = (primary?.whatsapp ?? settings.whatsapp)?.trim() || phone
+  const whatsappHref = useMemo(() => toWhatsAppHref(whatsapp), [whatsapp])
+  const mapExternal = (primary?.map_url ?? settings.map_url)?.trim() || MAP_EXTERNAL_URL
+  const mapEmbed = toMapEmbedUrl(primary?.map_url ?? settings.map_url)
 
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -73,13 +86,39 @@ const Contact: FC = () => {
     'w-full min-h-12 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none transition-[border-color,box-shadow,background-color] duration-[var(--motion-duration)] ease-[var(--motion-smooth)] placeholder:text-[var(--text-muted)] focus:border-[var(--glass-border-hover)] focus:ring-2 focus:ring-sky/35'
 
   return (
-    <section id="contact" className="section-pad relative overflow-hidden">
+    <section className="section-pad relative overflow-hidden pt-28 sm:pt-32">
       <div className="pointer-events-none absolute start-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-sky/12 blur-3xl" />
 
       <div className="container-site relative">
         <SectionHeading eyebrow={t.contact.eyebrow} title={t.contact.title} />
 
-        <div className="cards-grid mt-10 grid-cols-1 md:grid-cols-3">
+        {contacts.length > 0 ? (
+          <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {contacts.map((person) => {
+              const name = pickLocale(language, person.name_ar, person.name_en)
+              const role = pickLocale(language, person.role_ar, person.role_en)
+              return (
+                <li key={person.id} className="glass-card rounded-2xl p-5">
+                  <p className="text-sm font-bold text-[var(--text-primary)]">{name}</p>
+                  {role ? (
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">{role}</p>
+                  ) : null}
+                  {person.phone ? (
+                    <a
+                      href={toTelHref(person.phone)}
+                      className="mt-3 inline-flex text-sm font-semibold text-sky"
+                      dir="ltr"
+                    >
+                      {person.phone}
+                    </a>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
+        ) : null}
+
+        <div className="cards-grid mt-10 grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
           <div className="glass-card rounded-2xl p-5 sm:p-6">
             <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
               <MapPin size={18} />
@@ -123,6 +162,28 @@ const Contact: FC = () => {
               {email}
             </a>
           </div>
+
+          <div className="glass-card rounded-2xl p-5 sm:p-6">
+            <div className="card-icon icon-chip relative z-[1] mb-4 inline-flex rounded-2xl p-3">
+              <MessageCircle size={18} />
+            </div>
+            <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
+              WhatsApp
+            </p>
+            {whatsappHref ? (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+                className="relative z-[1] mt-2 inline-block text-sm font-semibold text-[var(--text-primary)] transition hover:text-sky"
+                dir="ltr"
+              >
+                {whatsapp}
+              </a>
+            ) : (
+              <p className="relative z-[1] mt-2 text-sm text-[var(--text-muted)]">—</p>
+            )}
+          </div>
         </div>
 
         <div className="overview-card glass mt-8 overflow-hidden rounded-2xl border border-[var(--glass-border)]">
@@ -152,7 +213,6 @@ const Contact: FC = () => {
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
             />
-            <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[var(--glass-border)]" />
           </div>
         </div>
 
@@ -262,4 +322,4 @@ const Contact: FC = () => {
   )
 }
 
-export default Contact
+export default ContactPage

@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { buildSeedAmenities } from '../data/amenities'
 import { seedGallery, seedServices } from '../data/seedContent'
+import { fetchManagementContacts, type ContactChannel } from '../lib/contacts'
+import { buildSeedFacilities, fetchFacilities } from '../lib/facilities'
 import { fetchGalleryItems } from '../lib/gallery'
 import { supabase } from '../lib/supabase'
-import type { GalleryItem, ServiceRow, SiteSettings } from '../types'
-import { normalizeServiceCategory, withNormalizedCategory } from '../utils/services'
+import type { FacilityRow, GalleryItem, ServiceRow, SiteSettings } from '../types'
+import { filterServicesByCategory, withNormalizedCategory } from '../utils/services'
 import { mergeSettings } from '../utils/siteSettings'
 
 export interface SiteData {
   settings: SiteSettings
+  facilities: FacilityRow[]
   services: ServiceRow[]
   gallery: GalleryItem[]
+  contacts: ContactChannel[]
 }
 
 interface SiteDataState extends SiteData {
@@ -45,11 +48,14 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
 }
 
 async function fetchSiteData(): Promise<SiteData> {
-  const [settings, servicesRes, galleryRes] = await Promise.all([
+  const [settings, facilitiesRes, servicesRes, galleryRes] = await Promise.all([
     fetchSiteSettings(),
+    fetchFacilities(),
     supabase.from('services').select('*').order('sort_order', { ascending: true }),
     fetchGalleryItems(),
   ])
+
+  const contactsRes = await fetchManagementContacts(settings)
 
   if (servicesRes.error) {
     console.warn('[useSiteData] services:', servicesRes.error.message)
@@ -57,31 +63,46 @@ async function fetchSiteData(): Promise<SiteData> {
   if (galleryRes.error) {
     console.warn('[useSiteData] gallery:', galleryRes.error)
   }
+  if (contactsRes.error) {
+    console.warn('[useSiteData] contacts:', contactsRes.error)
+  }
 
-  let services =
+  const allServices =
     !servicesRes.error && Array.isArray(servicesRes.data) && servicesRes.data.length > 0
       ? (servicesRes.data as ServiceRow[]).map(withNormalizedCategory)
       : seedServices.map(withNormalizedCategory)
 
-  const hasAmenities = services.some(
-    (row) => normalizeServiceCategory(row.category) === 'amenity',
-  )
-  if (!hasAmenities) {
-    services = [...services, ...buildSeedAmenities().map(withNormalizedCategory)]
-  }
+  const servicesFromDb = filterServicesByCategory(allServices, 'service', { activeOnly: true })
+  const services =
+    servicesFromDb.length > 0
+      ? servicesFromDb
+      : filterServicesByCategory(seedServices, 'service', { activeOnly: true })
+
+  const facilities =
+    facilitiesRes.items.length > 0 ? facilitiesRes.items : buildSeedFacilities()
 
   const gallery =
     !galleryRes.error && galleryRes.items.length > 0 ? galleryRes.items : seedGallery
 
-  return { settings, services, gallery }
+  return {
+    settings,
+    facilities,
+    services,
+    gallery,
+    contacts: contactsRes.items,
+  }
 }
 
+const emptyData = (): SiteData => ({
+  settings: mergeSettings(null),
+  facilities: buildSeedFacilities(),
+  services: filterServicesByCategory(seedServices, 'service'),
+  gallery: seedGallery,
+  contacts: [],
+})
+
 export function useSiteData(): SiteDataState {
-  const [data, setData] = useState<SiteData>({
-    settings: mergeSettings(null),
-    services: seedServices,
-    gallery: seedGallery,
-  })
+  const [data, setData] = useState<SiteData>(emptyData)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const requestId = useRef(0)
@@ -97,11 +118,7 @@ export function useSiteData(): SiteDataState {
       if (id !== requestId.current) return
       const message = err instanceof Error ? err.message : 'Failed to load site data'
       setError(message)
-      setData({
-        settings: mergeSettings(null),
-        services: seedServices,
-        gallery: seedGallery,
-      })
+      setData(emptyData())
     } finally {
       if (id === requestId.current) setLoading(false)
     }
@@ -114,30 +131,24 @@ export function useSiteData(): SiteDataState {
   useEffect(() => {
     const channel = supabase
       .channel(`garden-city-live-${Date.now()}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'site_settings' }, () => {
+        void refresh()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'facilities' }, () => {
+        void refresh()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'services' }, () => {
+        void refresh()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery' }, () => {
+        void refresh()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery_items' }, () => {
+        void refresh()
+      })
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'site_settings' },
-        () => {
-          void refresh()
-        },
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'services' },
-        () => {
-          void refresh()
-        },
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'gallery' },
-        () => {
-          void refresh()
-        },
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'gallery_items' },
+        { event: '*', schema: 'public', table: 'management_contacts' },
         () => {
           void refresh()
         },

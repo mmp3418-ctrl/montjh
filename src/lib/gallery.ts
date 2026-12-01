@@ -14,10 +14,15 @@ function normalizeRow(row: Record<string, unknown>): GalleryItem {
     (typeof row.category_en === 'string' ? row.category_en : null) ??
     (typeof row.category_ar === 'string' ? row.category_ar : null)
 
+  const title =
+    (typeof row.title === 'string' ? row.title : null) ??
+    (typeof row.title_en === 'string' ? row.title_en : null) ??
+    (typeof row.title_ar === 'string' ? row.title_ar : null)
+
   return {
     id: String(row.id ?? ''),
-    title_ar: (row.title_ar as string | null) ?? null,
-    title_en: (row.title_en as string | null) ?? null,
+    title_ar: (row.title_ar as string | null) ?? title,
+    title_en: (row.title_en as string | null) ?? title,
     category_ar: (row.category_ar as string | null) ?? category,
     category_en: (row.category_en as string | null) ?? category,
     category: category,

@@ -1,5 +1,6 @@
 import { Mail } from 'lucide-react'
 import type { FC } from 'react'
+import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
 import { BRAND_NAME, navItems } from '../data/content'
@@ -30,12 +31,12 @@ const Footer: FC = () => {
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
             {navItems.map((item) => (
               <li key={item.id}>
-                <a
-                  href={item.href}
+                <Link
+                  to={item.path}
                   className="inline-flex min-h-10 items-center text-sm text-white/80 transition hover:text-sky"
                 >
                   {t.nav[item.labelKey]}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

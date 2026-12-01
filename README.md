@@ -1,6 +1,16 @@
 # Garden City LLC.
 
-Corporate website + Admin Dashboard for **Garden City LLC.**
+Public website for **garden-city.com.ly** + Admin Dashboard.
+
+## Public pages (only 5)
+
+1. `/` — Home (hero, about/intro, highlights from `site_settings`)
+2. `/facilities` — Recreational facilities from `public.facilities`
+3. `/services` — Services from `public.services`
+4. `/gallery` — Photos from `public.gallery` with lightbox
+5. `/contact` — Channels from `management_contacts` + form → `contact_messages`
+
+Admin remains at `/login` and `/admin`.
 
 ## Environment
 
@@ -10,15 +20,6 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_0xhNbRPzH1NbQfTSA89-uA_MrYnOHfq
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_0xhNbRPzH1NbQfTSA89-uA_MrYnOHfq
 ```
 
-Same values live in `.env`, `.env.local`, `.env.production`, and client fallbacks.
-
-## Admin login
-
-- Username: `admin`
-- Password: `20262026`
-
-Admin stays on `/admin` / `/login` only (no public-site links from the dashboard).
-
 ## Scripts
 
 ```bash
@@ -27,7 +28,4 @@ npm run dev
 npm run build
 ```
 
-## Database & Storage
-
-Run `supabase_schema.sql` in the Supabase SQL Editor.  
-Gallery uploads use Storage buckets `images` (preferred) or `gallery`, then insert into `public.gallery` (with `gallery_items` fallback).
+Run `supabase_schema.sql` in the Supabase SQL Editor to create/update tables and RLS.

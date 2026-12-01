@@ -4,9 +4,7 @@ import type { Language } from '../types'
 export interface Dictionary {
   nav: {
     home: string
-    about: string
-    vision: string
-    amenities: string
+    facilities: string
     services: string
     gallery: string
     contact: string
@@ -19,14 +17,16 @@ export interface Dictionary {
     ctaPrimary: string
     ctaSecondary: string
   }
+  home: {
+    highlightsEyebrow: string
+    highlightsTitle: string
+    facilitiesBlurb: string
+    servicesBlurb: string
+    itemsLabel: string
+  }
   about: {
     eyebrow: string
     title: string
-  }
-  vision: {
-    eyebrow: string
-    visionTitle: string
-    missionTitle: string
   }
   amenities: {
     eyebrow: string
@@ -94,9 +94,7 @@ export const translations: Record<Language, Dictionary> = {
   ar: {
     nav: {
       home: 'الرئيسية',
-      about: 'المرافق',
-      vision: 'الترفيه والرياضة',
-      amenities: 'المرافق والخدمات',
+      facilities: 'المرافق الترفيهية',
       services: 'الخدمات',
       gallery: 'معرض الصور',
       contact: 'التواصل',
@@ -109,19 +107,22 @@ export const translations: Record<Language, Dictionary> = {
       ctaPrimary: 'استكشف المرافق',
       ctaSecondary: 'تواصل معنا',
     },
+    home: {
+      highlightsEyebrow: 'اكتشف المزيد',
+      highlightsTitle: 'المرافق والخدمات في لمحة',
+      facilitiesBlurb: 'استعرض المرافق الترفيهية والرياضية المتوفرة في المجمع.',
+      servicesBlurb: 'تعرّف على الخدمات المتاحة لراحتكم وضيافتكم.',
+      itemsLabel: 'عنصر',
+    },
     about: {
       eyebrow: 'المجمع السكني',
       title: 'وصف المرافق والخدمات',
     },
-    vision: {
-      eyebrow: 'المرافق',
-      visionTitle: 'المرافق الترفيهية والرياضية',
-      missionTitle: 'الخدمات المتوفرة',
-    },
     amenities: {
-      eyebrow: 'المرافق',
-      title: 'المرافق والخدمات المتوفرة',
-      description: 'مجموعة متكاملة من المرافق التي تخدم الراحة والضيافة والحياة اليومية في Garden City LLC.',
+      eyebrow: 'المرافق الترفيهية',
+      title: 'المرافق الترفيهية',
+      description:
+        'مجموعة متكاملة من المرافق التي تخدم الراحة والضيافة والحياة اليومية في Garden City LLC.',
     },
     services: {
       eyebrow: 'الخدمات',
@@ -182,11 +183,9 @@ export const translations: Record<Language, Dictionary> = {
   en: {
     nav: {
       home: 'Home',
-      about: 'Facilities',
-      vision: 'Recreation & Sports',
-      amenities: 'Amenities',
+      facilities: 'Recreational Facilities',
       services: 'Services',
-      gallery: 'Gallery',
+      gallery: 'Photo Gallery',
       contact: 'Contact',
       cta: 'Contact Us',
       openMenu: 'Open menu',
@@ -197,18 +196,20 @@ export const translations: Record<Language, Dictionary> = {
       ctaPrimary: 'Explore Facilities',
       ctaSecondary: 'Contact Us',
     },
+    home: {
+      highlightsEyebrow: 'Discover more',
+      highlightsTitle: 'Facilities & services at a glance',
+      facilitiesBlurb: 'Browse recreational and sports facilities across the complex.',
+      servicesBlurb: 'Explore hospitality and support services available on site.',
+      itemsLabel: 'items',
+    },
     about: {
       eyebrow: 'Residential Complex',
       title: 'Facilities & Services Overview',
     },
-    vision: {
-      eyebrow: 'Facilities',
-      visionTitle: 'Recreational and Sports Facilities',
-      missionTitle: 'Available Services',
-    },
     amenities: {
-      eyebrow: 'Facilities',
-      title: 'Facilities & Amenities',
+      eyebrow: 'Recreational Facilities',
+      title: 'Recreational Facilities',
       description:
         'A complete set of amenities supporting comfort, hospitality, and daily living at Garden City LLC.',
     },
@@ -218,7 +219,7 @@ export const translations: Record<Language, Dictionary> = {
     },
     gallery: {
       eyebrow: 'Gallery',
-      title: 'Gallery',
+      title: 'Photo Gallery',
       all: 'All',
       prev: 'Previous photo',
       next: 'Next photo',
@@ -255,7 +256,7 @@ export const translations: Record<Language, Dictionary> = {
     empty: {
       awaiting: 'Awaiting content from Dashboard',
       noServices: 'No services yet',
-      noAmenities: 'No amenities yet',
+      noAmenities: 'No facilities yet',
       noGallery: 'Awaiting photo upload',
       noContacts: 'No management contacts yet',
       noMap: 'Map appears once a link is added',

@@ -20,7 +20,7 @@ const FacilitiesOverview: FC = () => {
   )
 
   return (
-    <section id="about" className="section-pad relative overflow-hidden">
+    <section className="section-pad relative overflow-hidden">
       <div className="pointer-events-none absolute -start-24 top-10 h-72 w-72 rounded-full bg-brand-mid/25 blur-3xl" />
       <div className="pointer-events-none absolute -end-16 bottom-0 h-64 w-64 rounded-full bg-sky/14 blur-3xl" />
 

@@ -80,12 +80,36 @@ CREATE INDEX IF NOT EXISTS services_category_idx
   ON public.services (category ASC);
 
 -- ---------------------------------------------------------------------------
+-- 2b) Facilities (public /facilities page — 19 amenities + recreation)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.facilities (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title_ar text NOT NULL,
+  title_en text NOT NULL,
+  description_ar text,
+  description_en text,
+  icon_name text,
+  image_url text,
+  is_active boolean NOT NULL DEFAULT true,
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.facilities ADD COLUMN IF NOT EXISTS is_active boolean;
+UPDATE public.facilities SET is_active = true WHERE is_active IS NULL;
+ALTER TABLE public.facilities ALTER COLUMN is_active SET DEFAULT true;
+
+CREATE INDEX IF NOT EXISTS facilities_sort_order_idx
+  ON public.facilities (sort_order ASC);
+
+-- ---------------------------------------------------------------------------
 -- 3) Gallery (preferred) + legacy gallery_items alias support
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.gallery (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   image_url text NOT NULL,
   category text DEFAULT 'gallery',
+  title text,
   title_ar text,
   title_en text,
   category_ar text,
@@ -95,6 +119,7 @@ CREATE TABLE IF NOT EXISTS public.gallery (
 
 ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS category text;
 ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS image_url text;
+ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS title text;
 ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS title_ar text;
 ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS title_en text;
 ALTER TABLE public.gallery ADD COLUMN IF NOT EXISTS category_ar text;
@@ -120,7 +145,29 @@ CREATE INDEX IF NOT EXISTS gallery_items_created_at_idx
   ON public.gallery_items (created_at DESC);
 
 -- ---------------------------------------------------------------------------
--- 4) Contact messages inbox
+-- 4) Management contacts (public /contact channels)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.management_contacts (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name_ar text NOT NULL,
+  name_en text NOT NULL,
+  role_ar text,
+  role_en text,
+  phone text,
+  email text,
+  whatsapp text,
+  address_ar text,
+  address_en text,
+  map_url text,
+  sort_order integer NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS management_contacts_sort_order_idx
+  ON public.management_contacts (sort_order ASC);
+
+-- ---------------------------------------------------------------------------
+-- 5) Contact messages inbox
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.contact_messages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -142,8 +189,10 @@ CREATE INDEX IF NOT EXISTS contact_messages_created_at_idx
 -- ---------------------------------------------------------------------------
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.services ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.facilities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.gallery ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.gallery_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.management_contacts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 
 -- Public read
@@ -154,6 +203,14 @@ CREATE POLICY "Public read site_settings"
 DROP POLICY IF EXISTS "Public read services" ON public.services;
 CREATE POLICY "Public read services"
   ON public.services FOR SELECT TO anon, authenticated USING (true);
+
+DROP POLICY IF EXISTS "Public read facilities" ON public.facilities;
+CREATE POLICY "Public read facilities"
+  ON public.facilities FOR SELECT TO anon, authenticated USING (true);
+
+DROP POLICY IF EXISTS "Public read management_contacts" ON public.management_contacts;
+CREATE POLICY "Public read management_contacts"
+  ON public.management_contacts FOR SELECT TO anon, authenticated USING (true);
 
 DROP POLICY IF EXISTS "Public read gallery" ON public.gallery;
 CREATE POLICY "Public read gallery"
@@ -177,6 +234,16 @@ CREATE POLICY "Admin write site_settings"
 DROP POLICY IF EXISTS "Admin write services" ON public.services;
 CREATE POLICY "Admin write services"
   ON public.services FOR ALL TO anon, authenticated
+  USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Admin write facilities" ON public.facilities;
+CREATE POLICY "Admin write facilities"
+  ON public.facilities FOR ALL TO anon, authenticated
+  USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Admin write management_contacts" ON public.management_contacts;
+CREATE POLICY "Admin write management_contacts"
+  ON public.management_contacts FOR ALL TO anon, authenticated
   USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Admin write gallery" ON public.gallery;
@@ -297,6 +364,14 @@ BEGIN
   END;
   BEGIN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.services;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END;
+  BEGIN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.facilities;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END;
+  BEGIN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.management_contacts;
   EXCEPTION WHEN duplicate_object THEN NULL;
   END;
   BEGIN

@@ -1,5 +1,6 @@
 import { Menu, X } from 'lucide-react'
 import { useEffect, useId, useState, type FC } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { BRAND_NAME, navItems } from '../data/content'
 import BrandLogo from './BrandLogo'
@@ -28,28 +29,32 @@ const Navbar: FC = () => {
 
   const closeMenu = (): void => setIsOpen(false)
 
+  const linkClass = ({ isActive }: { isActive: boolean }): string =>
+    `rounded-xl px-2.5 py-2.5 text-sm font-medium transition 2xl:px-3.5 ${
+      isActive
+        ? 'bg-[var(--glass-bg)] text-sky'
+        : 'text-[var(--text-secondary)] hover:bg-[var(--glass-bg)] hover:text-sky'
+    }`
+
   return (
     <>
       <header className="nav-shell fixed inset-x-0 top-0 z-50">
         <nav className="container-site flex h-16 items-center justify-between gap-3 sm:h-[4.5rem] sm:gap-4">
-          <a
-            href="#home"
+          <Link
+            to="/"
             className="relative z-10 flex min-w-0 max-w-[58%] items-center sm:max-w-none"
             aria-label={`${BRAND_NAME} — ${t.a11y.brandHome}`}
             onClick={closeMenu}
           >
             <BrandLogo compact />
-          </a>
+          </Link>
 
           <ul className="hidden items-center gap-0.5 xl:flex">
             {navItems.map((item) => (
               <li key={item.id}>
-                <a
-                  href={item.href}
-                  className="rounded-xl px-2.5 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition hover:bg-[var(--glass-bg)] hover:text-sky 2xl:px-3.5"
-                >
+                <NavLink to={item.path} end={item.path === '/'} className={linkClass}>
                   {t.nav[item.labelKey]}
-                </a>
+                </NavLink>
               </li>
             ))}
           </ul>
@@ -60,12 +65,12 @@ const Navbar: FC = () => {
               <ThemeToggle />
             </div>
 
-            <a
-              href="#contact"
+            <Link
+              to="/contact"
               className="btn-primary hidden min-h-11 items-center rounded-xl px-4 py-2.5 text-sm font-bold lg:inline-flex"
             >
               {t.nav.cta}
-            </a>
+            </Link>
 
             <button
               type="button"
@@ -112,24 +117,31 @@ const Navbar: FC = () => {
               <ul className="flex flex-col gap-1.5">
                 {navItems.map((item) => (
                   <li key={item.id}>
-                    <a
-                      href={item.href}
+                    <NavLink
+                      to={item.path}
+                      end={item.path === '/'}
                       onClick={closeMenu}
-                      className="flex min-h-14 items-center rounded-2xl px-4 text-base font-semibold text-[var(--text-primary)] transition hover:bg-[var(--glass-bg)] hover:text-sky"
+                      className={({ isActive }) =>
+                        `flex min-h-14 items-center rounded-2xl px-4 text-base font-semibold transition ${
+                          isActive
+                            ? 'bg-[var(--glass-bg)] text-sky'
+                            : 'text-[var(--text-primary)] hover:bg-[var(--glass-bg)] hover:text-sky'
+                        }`
+                      }
                     >
                       {t.nav[item.labelKey]}
-                    </a>
+                    </NavLink>
                   </li>
                 ))}
               </ul>
 
-              <a
-                href="#contact"
+              <Link
+                to="/contact"
                 onClick={closeMenu}
                 className="btn-primary mt-auto flex min-h-14 items-center justify-center rounded-2xl text-sm font-bold"
               >
                 {t.nav.cta}
-              </a>
+              </Link>
             </div>
           </aside>
         </div>

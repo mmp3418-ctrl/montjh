@@ -1,18 +1,11 @@
 export type ThemeMode = 'dark' | 'light'
 export type Language = 'ar' | 'en'
 
-export type NavLabelKey =
-  | 'home'
-  | 'about'
-  | 'vision'
-  | 'amenities'
-  | 'services'
-  | 'gallery'
-  | 'contact'
+export type NavLabelKey = 'home' | 'facilities' | 'services' | 'gallery' | 'contact'
 
 export interface NavItem {
   id: NavLabelKey
-  href: `#${string}`
+  path: string
   labelKey: NavLabelKey
 }
 
@@ -28,6 +21,7 @@ export type ContactFormErrors = Partial<Record<keyof ContactFormData, string>>
 export type {
   ContactMessage,
   ContactMessageInsert,
+  FacilityRow,
   GalleryItem,
   ManagementContact,
   ServiceCategory,

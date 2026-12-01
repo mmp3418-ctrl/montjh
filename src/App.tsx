@@ -5,7 +5,12 @@ import AdminLogin from './admin/AdminLogin'
 import { AuthProvider } from './context/AuthContext'
 import { LanguageProvider } from './context/LanguageContext'
 import { ThemeProvider } from './context/ThemeContext'
+import PublicLayout from './layouts/PublicLayout'
+import ContactPage from './pages/ContactPage'
+import FacilitiesPage from './pages/FacilitiesPage'
+import GalleryPage from './pages/GalleryPage'
 import HomePage from './pages/HomePage'
+import ServicesPage from './pages/ServicesPage'
 
 const App: FC = () => {
   return (
@@ -14,12 +19,19 @@ const App: FC = () => {
         <AuthProvider>
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<HomePage />} />
+              <Route element={<PublicLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/facilities" element={<FacilitiesPage />} />
+                <Route path="/services" element={<ServicesPage />} />
+                <Route path="/gallery" element={<GalleryPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+              </Route>
+
               <Route path="/login" element={<AdminLogin />} />
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/admin/*" element={<AdminDashboard />} />
-              {/* Keep unknown routes on login instead of swapping admin for the public home */}
-              <Route path="*" element={<Navigate to="/login" replace />} />
+
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>
         </AuthProvider>

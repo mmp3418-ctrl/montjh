@@ -49,6 +49,20 @@ export interface ServiceRow {
   created_at: string
 }
 
+/** Rows from public.facilities (19 amenities + recreation). */
+export interface FacilityRow {
+  id: string
+  title_ar: string
+  title_en: string
+  description_ar: string | null
+  description_en: string | null
+  icon_name: string | null
+  image_url: string | null
+  is_active?: boolean | null
+  sort_order: number
+  created_at: string
+}
+
 export interface GalleryItem {
   id: string
   title_ar: string | null

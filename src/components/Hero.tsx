@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useState, type FC } from 'react'
+import { Link } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
 import { BRAND_NAME } from '../data/content'
@@ -21,10 +22,7 @@ const Hero: FC = () => {
   const subtitle = pickLocale(language, settings.hero_subtitle_ar, settings.hero_subtitle_en)
 
   return (
-    <section
-      id="home"
-      className="relative flex min-h-dvh items-end overflow-hidden pb-16 pt-28 sm:pb-20 md:items-center md:pb-28 md:pt-32"
-    >
+    <section className="relative flex min-h-dvh items-end overflow-hidden pb-16 pt-28 sm:pb-20 md:items-center md:pb-28 md:pt-32">
       <div className="absolute inset-0" style={{ backgroundImage: 'var(--hero-gradient)' }} />
 
       {showHeroImage ? (
@@ -65,8 +63,8 @@ const Hero: FC = () => {
           </p>
 
           <div className="mt-8 flex w-full flex-col gap-3 sm:mt-10 sm:w-auto sm:flex-row sm:items-center">
-            <a
-              href="#vision"
+            <Link
+              to="/facilities"
               className="btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold sm:w-auto"
             >
               {t.hero.ctaPrimary}
@@ -74,13 +72,13 @@ const Hero: FC = () => {
                 size={16}
                 className={`shrink-0 opacity-85 ${language === 'ar' ? 'rotate-180' : ''}`}
               />
-            </a>
-            <a
-              href="#contact"
+            </Link>
+            <Link
+              to="/contact"
               className="btn-secondary inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 py-3.5 text-sm font-bold sm:w-auto"
             >
               {t.hero.ctaSecondary}
-            </a>
+            </Link>
           </div>
         </div>
       </div>
