@@ -33,11 +33,11 @@ const Services: FC = () => {
       id="vision"
       className="section-pad relative overflow-hidden bg-[var(--bg-elevated)]/55"
     >
-      <div className="pointer-events-none absolute start-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-[#0078D7]/10 blur-3xl" />
+      <div className="pointer-events-none absolute start-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-brand/12 blur-3xl" />
 
       <div className="container-site relative">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="mb-3 text-sm font-semibold tracking-wide text-cyan">
+          <p className="mb-3 text-sm font-semibold tracking-wide text-brand">
             {t.vision.eyebrow}
           </p>
           <h2 className="text-balance text-2xl font-extrabold leading-tight text-[var(--text-primary)] sm:text-3xl md:text-4xl">

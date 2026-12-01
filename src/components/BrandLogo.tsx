@@ -6,6 +6,8 @@ import { resolveLogoUrl } from '../utils/siteSettings'
 
 interface BrandLogoProps {
   compact?: boolean
+  /** Force light wordmark (e.g. navy footer) regardless of theme */
+  onDark?: boolean
   className?: string
 }
 
@@ -19,21 +21,25 @@ const LogoMarkFallback: FC<{ size: number }> = ({ size }) => (
     aria-hidden="true"
     className="brand-logo-mark shrink-0"
   >
-    <rect width="48" height="48" rx="12" fill="#0B192C" />
-    <circle cx="24" cy="24" r="5" fill="#00A9FF" />
-    <ellipse cx="24" cy="14" rx="4.5" ry="7" fill="#0078D7" />
-    <ellipse cx="24" cy="34" rx="4.5" ry="7" fill="#0078D7" />
-    <ellipse cx="14" cy="24" rx="7" ry="4.5" fill="#0047AB" />
-    <ellipse cx="34" cy="24" rx="7" ry="4.5" fill="#0047AB" />
+    <rect width="48" height="48" rx="12" fill="#0B133A" />
+    <circle cx="24" cy="24" r="5" fill="#75BBE3" />
+    <ellipse cx="24" cy="14" rx="4.5" ry="7" fill="#166E36" />
+    <ellipse cx="24" cy="34" rx="4.5" ry="7" fill="#166E36" />
+    <ellipse cx="14" cy="24" rx="7" ry="4.5" fill="#0E4A24" />
+    <ellipse cx="34" cy="24" rx="7" ry="4.5" fill="#1A8240" />
   </svg>
 )
 
-const BrandLogo: FC<BrandLogoProps> = ({ compact = false, className = '' }) => {
+const BrandLogo: FC<BrandLogoProps> = ({
+  compact = false,
+  onDark = false,
+  className = '',
+}) => {
   const { theme } = useTheme()
   const { settings } = useSite()
   const logoSrc = resolveLogoUrl(settings.logo_url, settings.updated_at)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
-  const markColor = theme === 'dark' ? '#F8FAFC' : '#0B192C'
+  const markColor = onDark || theme === 'dark' ? '#F8FAFC' : '#0B133A'
   const showImage = Boolean(logoSrc) && failedSrc !== logoSrc
   const isSvg = Boolean(logoSrc?.toLowerCase().includes('.svg'))
 

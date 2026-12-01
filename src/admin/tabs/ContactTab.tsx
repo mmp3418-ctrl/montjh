@@ -190,7 +190,7 @@ const ContactTab: FC<ContactTabProps> = ({ dict, onToast }) => {
 
       <section className="space-y-3">
         <h3 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
-          <Mail size={18} className="text-cyan" />
+          <Mail size={18} className="text-brand" />
           Inbox
         </h3>
 
@@ -205,7 +205,7 @@ const ContactTab: FC<ContactTabProps> = ({ dict, onToast }) => {
               return (
                 <li
                   key={message.id}
-                  className={`glass rounded-2xl p-4 sm:p-5 ${read ? 'opacity-80' : 'border-cyan/25'}`}
+                  className={`glass rounded-2xl p-4 sm:p-5 ${read ? 'opacity-80' : 'border-brand/25'}`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -222,7 +222,7 @@ const ContactTab: FC<ContactTabProps> = ({ dict, onToast }) => {
                       className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                         read
                           ? 'bg-white/10 text-[var(--text-muted)]'
-                          : 'bg-cyan/15 text-cyan'
+                          : 'bg-brand/15 text-brand'
                       }`}
                     >
                       {read ? 'Read' : 'New'}
@@ -235,7 +235,7 @@ const ContactTab: FC<ContactTabProps> = ({ dict, onToast }) => {
                     <button
                       type="button"
                       onClick={() => void toggleRead(message)}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-cyan/30 bg-cyan/10 px-3 text-xs font-semibold text-cyan"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-brand/30 bg-brand/10 px-3 text-xs font-semibold text-brand"
                     >
                       <CheckCheck size={14} />
                       {read ? dict.markUnread : dict.markRead}

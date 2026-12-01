@@ -70,18 +70,18 @@ const Contact: FC = () => {
   }
 
   const fieldClass =
-    'w-full min-h-12 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none transition-[border-color,box-shadow,background-color] duration-[var(--motion-duration)] ease-[var(--motion-smooth)] placeholder:text-[var(--text-muted)] focus:border-[var(--glass-border-hover)] focus:ring-2 focus:ring-[#00A9FF]/20'
+    'w-full min-h-12 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none transition-[border-color,box-shadow,background-color] duration-[var(--motion-duration)] ease-[var(--motion-smooth)] placeholder:text-[var(--text-muted)] focus:border-[var(--glass-border-hover)] focus:ring-2 focus:ring-brand/25'
 
   return (
     <section id="contact" className="section-pad relative overflow-hidden">
-      <div className="pointer-events-none absolute start-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-[#0078D7]/10 blur-3xl" />
+      <div className="pointer-events-none absolute start-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-brand/12 blur-3xl" />
 
       <div className="container-site relative">
         <SectionHeading eyebrow={t.contact.eyebrow} title={t.contact.title} />
 
         <div className="cards-grid mt-10 grid-cols-1 md:grid-cols-3">
           <div className="glass-card rounded-2xl p-5 sm:p-6">
-            <div className="card-icon relative z-[1] mb-4 inline-flex rounded-2xl bg-brand-gradient p-3 text-white shadow-[0_8px_22px_rgba(0,169,255,0.28)]">
+            <div className="card-icon relative z-[1] mb-4 inline-flex rounded-2xl bg-brand-gradient p-3 text-white shadow-[0_8px_22px_rgba(22,110,54,0.32)]">
               <MapPin size={18} />
             </div>
             <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
@@ -93,7 +93,7 @@ const Contact: FC = () => {
           </div>
 
           <div className="glass-card rounded-2xl p-5 sm:p-6">
-            <div className="card-icon relative z-[1] mb-4 inline-flex rounded-2xl bg-brand-gradient p-3 text-white shadow-[0_8px_22px_rgba(0,169,255,0.28)]">
+            <div className="card-icon relative z-[1] mb-4 inline-flex rounded-2xl bg-brand-gradient p-3 text-white shadow-[0_8px_22px_rgba(22,110,54,0.32)]">
               <Phone size={18} />
             </div>
             <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
@@ -101,7 +101,7 @@ const Contact: FC = () => {
             </p>
             <a
               href={toTelHref(phone)}
-              className="relative z-[1] mt-2 inline-block text-sm font-semibold text-[var(--text-primary)] transition hover:text-cyan"
+              className="relative z-[1] mt-2 inline-block text-sm font-semibold text-[var(--text-primary)] transition hover:text-brand"
               dir="ltr"
             >
               {phone}
@@ -109,7 +109,7 @@ const Contact: FC = () => {
           </div>
 
           <div className="glass-card rounded-2xl p-5 sm:p-6">
-            <div className="card-icon relative z-[1] mb-4 inline-flex rounded-2xl bg-brand-gradient p-3 text-white shadow-[0_8px_22px_rgba(0,169,255,0.28)]">
+            <div className="card-icon relative z-[1] mb-4 inline-flex rounded-2xl bg-brand-gradient p-3 text-white shadow-[0_8px_22px_rgba(22,110,54,0.32)]">
               <Mail size={18} />
             </div>
             <p className="relative z-[1] text-xs font-semibold tracking-wide text-[var(--text-muted)]">
@@ -117,7 +117,7 @@ const Contact: FC = () => {
             </p>
             <a
               href={`mailto:${email}`}
-              className="relative z-[1] mt-2 inline-block break-all text-sm font-semibold text-[var(--text-primary)] transition hover:text-cyan"
+              className="relative z-[1] mt-2 inline-block break-all text-sm font-semibold text-[var(--text-primary)] transition hover:text-brand"
               dir="ltr"
             >
               {email}
@@ -137,7 +137,7 @@ const Contact: FC = () => {
               href={mapExternal}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-gradient px-4 text-sm font-bold text-white shadow-[0_8px_22px_rgba(0,169,255,0.25)] transition hover:brightness-110"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-gradient px-4 text-sm font-bold text-white shadow-[0_8px_22px_rgba(22,110,54,0.25)] transition hover:brightness-110"
             >
               {t.contact.openMaps}
               <ExternalLink size={14} />
@@ -246,7 +246,7 @@ const Contact: FC = () => {
               {status === 'submitting' ? t.contact.formSubmitting : t.contact.formSubmit}
             </button>
             {status === 'success' ? (
-              <p className="text-sm font-medium text-cyan" role="status">
+              <p className="text-sm font-medium text-brand" role="status">
                 {t.contact.formSuccess}
               </p>
             ) : null}

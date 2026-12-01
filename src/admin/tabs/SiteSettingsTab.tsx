@@ -368,7 +368,7 @@ const SiteSettingsTab: FC<SiteSettingsTabProps> = ({ dict, onToast }) => {
       </section>
 
       <section className="glass rounded-2xl p-5 sm:p-6">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-cyan">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-brand">
           {dict.bilingualHint}
         </p>
         <div className="grid gap-4 md:grid-cols-2">

@@ -18,7 +18,7 @@ const DedicatedServices: FC = () => {
 
   return (
     <section id="services" className="section-pad relative overflow-hidden">
-      <div className="pointer-events-none absolute -end-20 top-16 h-64 w-64 rounded-full bg-[#00A9FF]/8 blur-3xl" />
+      <div className="pointer-events-none absolute -end-20 top-16 h-64 w-64 rounded-full bg-sky/12 blur-3xl" />
 
       <div className="container-site relative">
         <SectionHeading eyebrow={t.services.eyebrow} title={t.services.title} />

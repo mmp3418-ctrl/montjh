@@ -21,14 +21,14 @@ const FacilitiesOverview: FC = () => {
 
   return (
     <section id="about" className="section-pad relative overflow-hidden">
-      <div className="pointer-events-none absolute -start-24 top-10 h-72 w-72 rounded-full bg-[#00A9FF]/10 blur-3xl" />
-      <div className="pointer-events-none absolute -end-16 bottom-0 h-64 w-64 rounded-full bg-[#0047AB]/12 blur-3xl" />
+      <div className="pointer-events-none absolute -start-24 top-10 h-72 w-72 rounded-full bg-brand/12 blur-3xl" />
+      <div className="pointer-events-none absolute -end-16 bottom-0 h-64 w-64 rounded-full bg-sky/12 blur-3xl" />
 
       <div className="container-site relative">
         <article className="overview-card glass overflow-hidden rounded-[1.75rem] border border-[var(--glass-border)]">
-          <div className="relative border-b border-[var(--glass-border)] bg-gradient-to-br from-[#00A9FF]/14 via-transparent to-[#0047AB]/10 px-6 py-5 sm:px-8 sm:py-7">
+          <div className="relative border-b border-[var(--glass-border)] bg-gradient-to-br from-brand/16 via-transparent to-sky/12 px-6 py-5 sm:px-8 sm:py-7">
             <p
-              className="font-display text-xs font-semibold tracking-[0.18em] text-cyan uppercase sm:text-sm"
+              className="font-display text-xs font-semibold tracking-[0.18em] text-brand uppercase sm:text-sm"
               dir="ltr"
             >
               {BRAND_NAME}

@@ -127,7 +127,7 @@ const Gallery: FC = () => {
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
-                  <Camera size={32} className="text-cyan/70" strokeWidth={1.5} aria-hidden="true" />
+                  <Camera size={32} className="text-brand/70" strokeWidth={1.5} aria-hidden="true" />
                   <span className="sr-only">{t.empty.noGallery}</span>
                 </div>
               )}
@@ -191,8 +191,8 @@ const Gallery: FC = () => {
                       onClick={() => goTo(index)}
                       className={`h-2.5 rounded-full transition-[width,background-color] duration-[var(--motion-duration)] ease-[var(--motion-smooth)] ${
                         index === active
-                          ? 'w-7 bg-cyan'
-                          : 'w-2.5 bg-[var(--text-muted)]/35 hover:bg-cyan/60'
+                          ? 'w-7 bg-brand'
+                          : 'w-2.5 bg-[var(--text-muted)]/35 hover:bg-brand/60'
                       }`}
                     />
                   ))}
@@ -211,9 +211,9 @@ const Gallery: FC = () => {
                   <button
                     type="button"
                     onClick={() => goTo(index)}
-                    className={`gallery-frame group relative block w-full overflow-hidden rounded-2xl border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan/60 ${
+                    className={`gallery-frame group relative block w-full overflow-hidden rounded-2xl border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
                       isActive
-                        ? 'is-active border-cyan'
+                        ? 'is-active border-brand'
                         : 'border-[var(--glass-border)]'
                     }`}
                     aria-label={
@@ -237,7 +237,7 @@ const Gallery: FC = () => {
                         <span className="flex h-full w-full items-center justify-center">
                           <Camera
                             size={22}
-                            className="text-cyan/70"
+                            className="text-brand/70"
                             strokeWidth={1.5}
                             aria-hidden="true"
                           />

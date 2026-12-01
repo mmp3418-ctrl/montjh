@@ -279,7 +279,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
                   <p className="truncate text-sm text-[var(--text-muted)]" dir="ltr">
                     {item.title_en}
                   </p>
-                  <p className="mt-1 text-xs text-cyan">
+                  <p className="mt-1 text-xs text-brand">
                     #{item.sort_order} ·{' '}
                     {category === 'service' ? dict.categoryService : dict.categoryRecreation}
                   </p>
@@ -306,7 +306,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
                 <button
                   type="button"
                   onClick={() => openEdit(item)}
-                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-cyan/30 bg-cyan/10 px-3 text-xs font-semibold text-cyan"
+                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-brand/30 bg-brand/10 px-3 text-xs font-semibold text-brand"
                 >
                   <Pencil size={14} /> {dict.edit}
                 </button>
