@@ -17,6 +17,8 @@ const App: FC = () => {
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<AdminLogin />} />
               <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/*" element={<AdminDashboard />} />
+              {/* Unknown public paths only — never bounce authenticated admin flows */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>

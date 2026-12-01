@@ -8,7 +8,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useEffect, useState, type FC } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import LanguageToggle from '../components/LanguageToggle'
 import ThemeToggle from '../components/ThemeToggle'
 import { useAuth } from '../context/AuthContext'
@@ -33,7 +33,7 @@ const tabs: Array<{ id: TabId; icon: typeof Settings2 }> = [
 const AdminDashboard: FC = () => {
   const { language } = useLanguage()
   const dict = getAdminDict(language)
-  const { session, loading, signOut } = useAuth()
+  const { isAuthenticated, loading, signOut } = useAuth()
   const [activeTab, setActiveTab] = useState<TabId>('site')
   const [toast, setToast] = useState<ToastState>(null)
 
@@ -51,7 +51,7 @@ const AdminDashboard: FC = () => {
     )
   }
 
-  if (!session) {
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />
   }
 
@@ -76,15 +76,15 @@ const AdminDashboard: FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <LanguageToggle />
             <ThemeToggle />
-            <Link
-              to="/"
+            <a
+              href="/"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--nav-control-border)] bg-[var(--nav-control-bg)] px-3 text-xs font-semibold"
             >
               <ExternalLink size={14} />
               {dict.viewLive}
-            </Link>
+            </a>
             <button
               type="button"
               onClick={() => void signOut()}

@@ -4,7 +4,7 @@ export interface AdminDictionary {
   brand: string
   loginTitle: string
   loginSubtitle: string
-  email: string
+  username: string
   password: string
   signIn: string
   signingIn: string
@@ -54,7 +54,7 @@ const ar: AdminDictionary = {
   brand: 'Garden City LLC.',
   loginTitle: 'دخول لوحة التحكم',
   loginSubtitle: 'إدارة محتوى الموقع والوسائط',
-  email: 'البريد الإلكتروني',
+  username: 'اسم المستخدم',
   password: 'كلمة المرور',
   signIn: 'تسجيل الدخول',
   signingIn: 'جارٍ الدخول...',
@@ -104,7 +104,7 @@ const en: AdminDictionary = {
   brand: 'Garden City LLC.',
   loginTitle: 'Admin Sign In',
   loginSubtitle: 'Manage website content and media',
-  email: 'Email',
+  username: 'Username',
   password: 'Password',
   signIn: 'Sign In',
   signingIn: 'Signing in...',

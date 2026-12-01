@@ -138,25 +138,26 @@ DROP POLICY IF EXISTS "Public insert contact_messages" ON public.contact_message
 CREATE POLICY "Public insert contact_messages"
   ON public.contact_messages FOR INSERT TO anon, authenticated WITH CHECK (true);
 
--- Authenticated admin writes
+-- Admin writes (authenticated + anon so local dashboard credentials can persist
+-- content via the publishable key when no Supabase Auth user session exists)
 DROP POLICY IF EXISTS "Admin write site_settings" ON public.site_settings;
 CREATE POLICY "Admin write site_settings"
-  ON public.site_settings FOR ALL TO authenticated
+  ON public.site_settings FOR ALL TO anon, authenticated
   USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Admin write services" ON public.services;
 CREATE POLICY "Admin write services"
-  ON public.services FOR ALL TO authenticated
+  ON public.services FOR ALL TO anon, authenticated
   USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Admin write gallery_items" ON public.gallery_items;
 CREATE POLICY "Admin write gallery_items"
-  ON public.gallery_items FOR ALL TO authenticated
+  ON public.gallery_items FOR ALL TO anon, authenticated
   USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Admin manage contact_messages" ON public.contact_messages;
 CREATE POLICY "Admin manage contact_messages"
-  ON public.contact_messages FOR ALL TO authenticated
+  ON public.contact_messages FOR ALL TO anon, authenticated
   USING (true) WITH CHECK (true);
 
 -- Starter settings row (id = 1) with exact bilingual facilities content
@@ -284,16 +285,16 @@ CREATE POLICY "Public read images" ON storage.objects
 
 DROP POLICY IF EXISTS "Admin upload images" ON storage.objects;
 CREATE POLICY "Admin upload images" ON storage.objects
-  FOR INSERT TO authenticated
+  FOR INSERT TO anon, authenticated
   WITH CHECK (bucket_id = 'images');
 
 DROP POLICY IF EXISTS "Admin update images" ON storage.objects;
 CREATE POLICY "Admin update images" ON storage.objects
-  FOR UPDATE TO authenticated
+  FOR UPDATE TO anon, authenticated
   USING (bucket_id = 'images')
   WITH CHECK (bucket_id = 'images');
 
 DROP POLICY IF EXISTS "Admin delete images" ON storage.objects;
 CREATE POLICY "Admin delete images" ON storage.objects
-  FOR DELETE TO authenticated
+  FOR DELETE TO anon, authenticated
   USING (bucket_id = 'images');

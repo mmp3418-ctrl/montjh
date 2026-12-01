@@ -1,4 +1,4 @@
-import { Lock, Mail } from 'lucide-react'
+import { Lock, UserRound } from 'lucide-react'
 import { useState, type FC, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import LanguageToggle from '../components/LanguageToggle'
@@ -11,15 +11,15 @@ import { getAdminDict } from './i18n'
 const AdminLogin: FC = () => {
   const { language } = useLanguage()
   const dict = getAdminDict(language)
-  const { session, loading, signIn } = useAuth()
+  const { isAuthenticated, loading, signIn } = useAuth()
   const navigate = useNavigate()
 
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (!loading && session) {
+  if (!loading && isAuthenticated) {
     return <Navigate to="/admin" replace />
   }
 
@@ -27,7 +27,7 @@ const AdminLogin: FC = () => {
     event.preventDefault()
     setSubmitting(true)
     setError(null)
-    const result = await signIn(email, password)
+    const result = await signIn(username, password)
     setSubmitting(false)
     if (result.error) {
       setError(result.error)
@@ -63,14 +63,14 @@ const AdminLogin: FC = () => {
         <div className="space-y-4">
           <label className="block">
             <span className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)]">
-              <Mail size={14} /> {dict.email}
+              <UserRound size={14} /> {dict.username}
             </span>
             <input
-              type="email"
+              type="text"
               required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               dir="ltr"
               className="w-full min-h-12 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] px-4 py-3 text-sm outline-none focus:border-[var(--glass-border-hover)] focus:ring-2 focus:ring-sky/35"
             />

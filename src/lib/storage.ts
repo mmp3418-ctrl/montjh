@@ -15,15 +15,6 @@ const ALLOWED_IMAGE_TYPES = new Set([
   'image/avif',
 ])
 
-function sanitizeFileName(name: string): string {
-  const base = name.trim().split(/[/\\]/).pop() || 'upload'
-  return base
-    .replace(/\s+/g, '-')
-    .replace(/[^a-zA-Z0-9._-]/g, '')
-    .toLowerCase()
-    .slice(0, 120)
-}
-
 function inferContentType(file: File): string {
   if (file.type && file.type.startsWith('image/')) return file.type
   const lower = file.name.toLowerCase()
@@ -37,9 +28,10 @@ function inferContentType(file: File): string {
 
 export function buildMediaPath(folder: string, fileName: string): string {
   const safeFolder = folder.replace(/[^a-zA-Z0-9_-]/g, '') || 'uploads'
-  const safe = sanitizeFileName(fileName) || 'upload.bin'
+  const rawExt = (fileName.split('.').pop() || 'jpg').toLowerCase()
+  const ext = rawExt.replace(/[^a-z0-9]/g, '') || 'jpg'
   const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-  return `${safeFolder}/${stamp}-${safe}`
+  return `${safeFolder}/${stamp}.${ext}`
 }
 
 function formatStorageError(error: { message?: string; name?: string; statusCode?: string }): string {
