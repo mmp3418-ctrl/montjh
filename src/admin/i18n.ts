@@ -44,6 +44,10 @@ export interface AdminDictionary {
   categoryLabel: string
   categoryRecreation: string
   categoryService: string
+  categoryAmenity: string
+  activeLabel: string
+  inactiveLabel: string
+  seedAmenities: string
 }
 
 const ar: AdminDictionary = {
@@ -90,6 +94,10 @@ const ar: AdminDictionary = {
   categoryLabel: 'التصنيف',
   categoryRecreation: 'مرافق ترفيهية ورياضية',
   categoryService: 'خدمات',
+  categoryAmenity: 'مرافق وخدمات (Amenities)',
+  activeLabel: 'ظاهر في الموقع',
+  inactiveLabel: 'مخفي',
+  seedAmenities: 'مزامنة قائمة المرافق',
 }
 
 const en: AdminDictionary = {
@@ -136,6 +144,10 @@ const en: AdminDictionary = {
   categoryLabel: 'Category',
   categoryRecreation: 'Recreation & Sports',
   categoryService: 'Dedicated Service',
+  categoryAmenity: 'Facilities / Amenities',
+  activeLabel: 'Visible on site',
+  inactiveLabel: 'Hidden',
+  seedAmenities: 'Sync Amenities Catalog',
 }
 
 export function getAdminDict(language: Language): AdminDictionary {

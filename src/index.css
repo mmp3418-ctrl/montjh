@@ -543,6 +543,10 @@
     box-shadow: var(--shadow-glass-hover);
   }
 
+  .amenity-card {
+    background: var(--card-surface);
+  }
+
   .cards-grid {
     display: grid;
     gap: 1rem;

@@ -1,4 +1,5 @@
 import type { FC } from 'react'
+import Amenities from '../components/Amenities'
 import Contact from '../components/Contact'
 import DedicatedServices from '../components/DedicatedServices'
 import DocumentFavicon from '../components/DocumentFavicon'
@@ -21,6 +22,7 @@ const HomePage: FC = () => {
           <Hero />
           <FacilitiesOverview />
           <Services />
+          <Amenities />
           <DedicatedServices />
           <Gallery />
           <Contact />

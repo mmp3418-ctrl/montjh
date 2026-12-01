@@ -69,6 +69,10 @@ SET category = 'recreation'
 WHERE category IS NULL OR btrim(category) = '';
 ALTER TABLE public.services ALTER COLUMN category SET DEFAULT 'recreation';
 
+ALTER TABLE public.services ADD COLUMN IF NOT EXISTS is_active boolean;
+UPDATE public.services SET is_active = true WHERE is_active IS NULL;
+ALTER TABLE public.services ALTER COLUMN is_active SET DEFAULT true;
+
 CREATE INDEX IF NOT EXISTS services_sort_order_idx
   ON public.services (sort_order ASC);
 

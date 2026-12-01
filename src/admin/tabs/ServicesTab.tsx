@@ -1,9 +1,10 @@
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Trash2, WandSparkles } from 'lucide-react'
 import { useEffect, useState, type FC, type FormEvent } from 'react'
 import ServiceIcon, { SERVICE_ICON_OPTIONS } from '../../components/ServiceIcon'
+import { AMENITY_DEFINITIONS } from '../../data/amenities'
 import { supabase } from '../../lib/supabase'
 import type { ServiceCategory, ServiceRow } from '../../types'
-import { normalizeServiceCategory } from '../../utils/services'
+import { isServiceActive, normalizeServiceCategory } from '../../utils/services'
 import type { AdminDictionary } from '../i18n'
 import { AdminInput, AdminSelect, AdminTextarea } from '../components/AdminField'
 import type { ToastState } from '../components/AdminToast'
@@ -21,6 +22,7 @@ type ServiceForm = {
   description_en: string
   icon_name: string
   category: ServiceCategory
+  is_active: boolean
   sort_order: number
 }
 
@@ -29,15 +31,23 @@ const emptyForm = (sortOrder: number): ServiceForm => ({
   title_en: '',
   description_ar: '',
   description_en: '',
-  icon_name: 'Waves',
-  category: 'recreation',
+  icon_name: 'BriefcaseBusiness',
+  category: 'amenity',
+  is_active: true,
   sort_order: sortOrder,
 })
+
+function categoryLabel(dict: AdminDictionary, category: ServiceCategory): string {
+  if (category === 'service') return dict.categoryService
+  if (category === 'amenity') return dict.categoryAmenity
+  return dict.categoryRecreation
+}
 
 const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
   const [items, setItems] = useState<ServiceRow[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [seeding, setSeeding] = useState(false)
   const [editing, setEditing] = useState<ServiceForm | null>(null)
 
   const load = async (): Promise<void> => {
@@ -55,6 +65,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
         ((data as ServiceRow[]) ?? []).map((row) => ({
           ...row,
           category: normalizeServiceCategory(row.category),
+          is_active: isServiceActive(row),
         })),
       )
     }
@@ -79,8 +90,9 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
       title_en: item.title_en,
       description_ar: item.description_ar ?? '',
       description_en: item.description_en ?? '',
-      icon_name: item.icon_name || 'Waves',
+      icon_name: item.icon_name || 'BriefcaseBusiness',
       category: normalizeServiceCategory(item.category),
+      is_active: isServiceActive(item),
       sort_order: item.sort_order ?? 0,
     })
   }
@@ -102,6 +114,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
         description_en: editing.description_en.trim() || null,
         icon_name: editing.icon_name,
         category: editing.category,
+        is_active: editing.is_active,
         sort_order: Number(editing.sort_order) || 0,
       }
 
@@ -137,6 +150,67 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
     await load()
   }
 
+  const toggleActive = async (item: ServiceRow): Promise<void> => {
+    const next = !isServiceActive(item)
+    const { error } = await supabase
+      .from('services')
+      .update({ is_active: next })
+      .eq('id', item.id)
+
+    if (error) {
+      onToast({
+        type: 'error',
+        message: `${error.message} — Run: ALTER TABLE services ADD COLUMN IF NOT EXISTS is_active boolean DEFAULT true;`,
+      })
+      return
+    }
+    await load()
+  }
+
+  const seedAmenitiesCatalog = async (): Promise<void> => {
+    setSeeding(true)
+    try {
+      const existingAmenityTitles = new Set(
+        items
+          .filter((row) => normalizeServiceCategory(row.category) === 'amenity')
+          .map((row) => row.title_en.trim().toLowerCase()),
+      )
+
+      const missing = AMENITY_DEFINITIONS.filter(
+        (def) => !existingAmenityTitles.has(def.title_en.trim().toLowerCase()),
+      )
+
+      if (missing.length === 0) {
+        onToast({ type: 'success', message: dict.saved })
+        return
+      }
+
+      const payload = missing.map((def) => ({
+        title_ar: def.title_ar,
+        title_en: def.title_en,
+        description_ar: def.description_ar,
+        description_en: def.description_en,
+        icon_name: def.icon_name,
+        category: 'amenity',
+        is_active: true,
+        sort_order: def.sort_order,
+      }))
+
+      const { error } = await supabase.from('services').insert(payload)
+      if (error) throw new Error(error.message)
+
+      onToast({ type: 'success', message: dict.saved })
+      await load()
+    } catch (err) {
+      onToast({
+        type: 'error',
+        message: err instanceof Error ? err.message : dict.error,
+      })
+    } finally {
+      setSeeding(false)
+    }
+  }
+
   const swapOrder = async (index: number, direction: -1 | 1): Promise<void> => {
     const target = index + direction
     if (target < 0 || target >= items.length) return
@@ -169,14 +243,25 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
         <p className="text-sm text-[var(--text-secondary)]">
           {items.length} {dict.tabs.services}
         </p>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex min-h-11 items-center gap-2 btn-primary rounded-xl px-4 text-sm font-bold "
-        >
-          <Plus size={16} />
-          {dict.add}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={seeding}
+            onClick={() => void seedAmenitiesCatalog()}
+            className="btn-secondary inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold disabled:opacity-70"
+          >
+            <WandSparkles size={16} />
+            {seeding ? dict.saving : dict.seedAmenities}
+          </button>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold"
+          >
+            <Plus size={16} />
+            {dict.add}
+          </button>
+        </div>
       </div>
 
       {editing ? (
@@ -232,6 +317,7 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
               }
               options={[
                 { value: 'recreation', label: dict.categoryRecreation },
+                { value: 'amenity', label: dict.categoryAmenity },
                 { value: 'service', label: dict.categoryService },
               ]}
             />
@@ -250,12 +336,23 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
               }
               dir="ltr"
             />
+            <AdminSelect
+              label={dict.activeLabel}
+              value={editing.is_active ? '1' : '0'}
+              onChange={(e) =>
+                setEditing({ ...editing, is_active: e.target.value === '1' })
+              }
+              options={[
+                { value: '1', label: dict.activeLabel },
+                { value: '0', label: dict.inactiveLabel },
+              ]}
+            />
           </div>
 
           <button
             type="submit"
             disabled={saving}
-            className="mt-5 inline-flex min-h-11 items-center justify-center btn-primary rounded-xl px-5 text-sm font-bold disabled:opacity-70"
+            className="btn-primary mt-5 inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-bold disabled:opacity-70"
           >
             {saving ? dict.saving : dict.save}
           </button>
@@ -265,13 +362,16 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
       <ul className="space-y-3">
         {items.map((item, index) => {
           const category = normalizeServiceCategory(item.category)
+          const active = isServiceActive(item)
           return (
             <li
               key={item.id}
-              className="glass flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+              className={`glass flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 ${
+                active ? '' : 'opacity-65'
+              }`}
             >
               <div className="flex min-w-0 items-start gap-3">
-                <div className="inline-flex rounded-xl icon-chip p-2.5 ">
+                <div className="icon-chip inline-flex rounded-xl p-2.5">
                   <ServiceIcon name={item.icon_name} className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
@@ -280,13 +380,21 @@ const ServicesTab: FC<ServicesTabProps> = ({ dict, onToast }) => {
                     {item.title_en}
                   </p>
                   <p className="mt-1 text-xs text-sky">
-                    #{item.sort_order} ·{' '}
-                    {category === 'service' ? dict.categoryService : dict.categoryRecreation}
+                    #{item.sort_order} · {categoryLabel(dict, category)} ·{' '}
+                    {active ? dict.activeLabel : dict.inactiveLabel}
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void toggleActive(item)}
+                  className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-sky/30 bg-sky/10 px-3 text-xs font-semibold text-sky"
+                >
+                  {active ? <Eye size={14} /> : <EyeOff size={14} />}
+                  {active ? dict.activeLabel : dict.inactiveLabel}
+                </button>
                 <button
                   type="button"
                   onClick={() => void swapOrder(index, -1)}

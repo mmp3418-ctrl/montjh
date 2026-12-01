@@ -15,7 +15,7 @@ const Services: FC = () => {
   const { language, t } = useLanguage()
   const { settings, services } = useSite()
 
-  const facilities = filterServicesByCategory(services, 'recreation')
+  const facilities = filterServicesByCategory(services, 'recreation', { activeOnly: true })
 
   const sectionTitle = pickLocale(
     language,

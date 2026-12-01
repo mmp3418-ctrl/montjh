@@ -6,6 +6,7 @@ export interface Dictionary {
     home: string
     about: string
     vision: string
+    amenities: string
     services: string
     gallery: string
     contact: string
@@ -26,6 +27,11 @@ export interface Dictionary {
     eyebrow: string
     visionTitle: string
     missionTitle: string
+  }
+  amenities: {
+    eyebrow: string
+    title: string
+    description: string
   }
   services: {
     eyebrow: string
@@ -70,6 +76,7 @@ export interface Dictionary {
   empty: {
     awaiting: string
     noServices: string
+    noAmenities: string
     noGallery: string
     noContacts: string
     noMap: string
@@ -89,6 +96,7 @@ export const translations: Record<Language, Dictionary> = {
       home: 'الرئيسية',
       about: 'المرافق',
       vision: 'الترفيه والرياضة',
+      amenities: 'المرافق والخدمات',
       services: 'الخدمات',
       gallery: 'معرض الصور',
       contact: 'التواصل',
@@ -109,6 +117,11 @@ export const translations: Record<Language, Dictionary> = {
       eyebrow: 'المرافق',
       visionTitle: 'المرافق الترفيهية والرياضية',
       missionTitle: 'الخدمات المتوفرة',
+    },
+    amenities: {
+      eyebrow: 'المرافق',
+      title: 'المرافق والخدمات المتوفرة',
+      description: 'مجموعة متكاملة من المرافق التي تخدم الراحة والضيافة والحياة اليومية في Garden City LLC.',
     },
     services: {
       eyebrow: 'الخدمات',
@@ -153,6 +166,7 @@ export const translations: Record<Language, Dictionary> = {
     empty: {
       awaiting: 'بانتظار المحتوى من لوحة التحكم',
       noServices: 'لا توجد خدمات بعد',
+      noAmenities: 'لا توجد مرافق بعد',
       noGallery: 'بانتظار رفع الصورة',
       noContacts: 'لا توجد جهات اتصال بعد',
       noMap: 'الخريطة ستظهر عند إضافة الرابط',
@@ -170,6 +184,7 @@ export const translations: Record<Language, Dictionary> = {
       home: 'Home',
       about: 'Facilities',
       vision: 'Recreation & Sports',
+      amenities: 'Amenities',
       services: 'Services',
       gallery: 'Gallery',
       contact: 'Contact',
@@ -190,6 +205,12 @@ export const translations: Record<Language, Dictionary> = {
       eyebrow: 'Facilities',
       visionTitle: 'Recreational and Sports Facilities',
       missionTitle: 'Available Services',
+    },
+    amenities: {
+      eyebrow: 'Facilities',
+      title: 'Facilities & Amenities',
+      description:
+        'A complete set of amenities supporting comfort, hospitality, and daily living at Garden City LLC.',
     },
     services: {
       eyebrow: 'Services',
@@ -234,6 +255,7 @@ export const translations: Record<Language, Dictionary> = {
     empty: {
       awaiting: 'Awaiting content from Dashboard',
       noServices: 'No services yet',
+      noAmenities: 'No amenities yet',
       noGallery: 'Awaiting photo upload',
       noContacts: 'No management contacts yet',
       noMap: 'Map appears once a link is added',

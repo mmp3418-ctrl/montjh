@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { buildSeedAmenities } from '../data/amenities'
 import { seedGallery, seedServices } from '../data/seedContent'
 import { supabase } from '../lib/supabase'
 import type { GalleryItem, ServiceRow, SiteSettings } from '../types'
-import { withNormalizedCategory } from '../utils/services'
+import { normalizeServiceCategory, withNormalizedCategory } from '../utils/services'
 import { mergeSettings } from '../utils/siteSettings'
 
 export interface SiteData {
@@ -58,10 +59,18 @@ async function fetchSiteData(): Promise<SiteData> {
     console.warn('[useSiteData] gallery_items:', galleryRes.error.message)
   }
 
-  const services =
+  let services =
     !servicesRes.error && Array.isArray(servicesRes.data) && servicesRes.data.length > 0
       ? (servicesRes.data as ServiceRow[]).map(withNormalizedCategory)
       : seedServices.map(withNormalizedCategory)
+
+  // If DB has rows but no amenities yet, keep catalog visible from seed until synced
+  const hasAmenities = services.some(
+    (row) => normalizeServiceCategory(row.category) === 'amenity',
+  )
+  if (!hasAmenities) {
+    services = [...services, ...buildSeedAmenities().map(withNormalizedCategory)]
+  }
 
   const gallery =
     !galleryRes.error && Array.isArray(galleryRes.data) && galleryRes.data.length > 0

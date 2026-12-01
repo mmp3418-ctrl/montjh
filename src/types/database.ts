@@ -30,8 +30,8 @@ export interface SiteSettings {
   updated_at: string
 }
 
-/** `recreation` = Recreational & Sports Facilities; `service` = Dedicated Services */
-export type ServiceCategory = 'recreation' | 'service'
+/** recreation | service | amenity (Facilities list) */
+export type ServiceCategory = 'recreation' | 'service' | 'amenity'
 
 export interface ServiceRow {
   id: string
@@ -41,8 +41,10 @@ export interface ServiceRow {
   description_en: string | null
   icon_name: string | null
   image_url: string | null
-  /** Filters public sections: recreation vs dedicated services */
+  /** Filters public sections: recreation, dedicated services, amenities */
   category: ServiceCategory | string | null
+  /** When false, hidden on the public website (admin can toggle). */
+  is_active?: boolean | null
   sort_order: number
   created_at: string
 }
@@ -97,6 +99,7 @@ export type ServiceInsert = {
   icon_name?: string | null
   image_url?: string | null
   category?: ServiceCategory | string | null
+  is_active?: boolean | null
   sort_order?: number
 }
 

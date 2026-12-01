@@ -1,4 +1,5 @@
 import type { GalleryItem, ServiceRow, SiteSettings } from '../types'
+import { buildSeedAmenities } from './amenities'
 
 /**
  * Exact residential facilities content — fallback when Supabase is empty.
@@ -126,10 +127,17 @@ export const seedServices: ServiceRow[] = [
     icon_name: 'Sparkles',
     image_url: null,
     category: 'service',
+    is_active: true,
     sort_order: 11,
     created_at: new Date().toISOString(),
   },
+  ...buildSeedAmenities(),
 ]
+
+// Ensure recreation/service seeds also mark active
+for (const row of seedServices) {
+  if (row.is_active == null) row.is_active = true
+}
 
 /** Empty image slots only — no titles/categories rendered in UI. */
 export const seedGallery: GalleryItem[] = Array.from({ length: 6 }, (_, index) => ({

@@ -14,7 +14,7 @@ const DedicatedServices: FC = () => {
   const { language, t } = useLanguage()
   const { services } = useSite()
 
-  const dedicated = filterServicesByCategory(services, 'service')
+  const dedicated = filterServicesByCategory(services, 'service', { activeOnly: true })
 
   return (
     <section id="services" className="section-pad relative overflow-hidden">
