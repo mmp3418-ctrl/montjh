@@ -1,17 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { fetchAccommodations } from '../lib/accommodations'
 import { fetchManagementContacts, type ContactChannel } from '../lib/contacts'
+import { fetchDining } from '../lib/dining'
 import { fetchFacilities } from '../lib/facilities'
 import { fetchGalleryItems } from '../lib/gallery'
 import { supabase } from '../lib/supabase'
-import type { FacilityRow, GalleryItem, ServiceRow, SiteSettings } from '../types'
+import type {
+  AccommodationRow,
+  DiningRow,
+  FacilityRow,
+  GalleryItem,
+  ServiceRow,
+  SiteSettings,
+} from '../types'
 import { isServiceActive, withNormalizedCategory } from '../utils/services'
 import { emptySettings, mergeSettings } from '../utils/siteSettings'
 
 export interface SiteData {
   settings: SiteSettings
+  accommodations: AccommodationRow[]
   facilities: FacilityRow[]
   services: ServiceRow[]
+  dining: DiningRow[]
   gallery: GalleryItem[]
   contacts: ContactChannel[]
 }
@@ -102,23 +113,39 @@ async function fetchActiveServices(): Promise<{ items: ServiceRow[]; error: stri
 }
 
 async function fetchSiteData(): Promise<SiteData> {
-  const [settings, facilitiesRes, servicesRes, galleryRes, contactsRes] = await Promise.all([
+  const [
+    settings,
+    accommodationsRes,
+    facilitiesRes,
+    servicesRes,
+    diningRes,
+    galleryRes,
+    contactsRes,
+  ] = await Promise.all([
     fetchSiteSettings(),
+    fetchAccommodations(),
     fetchFacilities(),
     fetchActiveServices(),
+    fetchDining(),
     fetchGalleryItems(),
     fetchManagementContacts(),
   ])
 
+  if (accommodationsRes.error) {
+    console.warn('[useSiteData] accommodations:', accommodationsRes.error)
+  }
   if (facilitiesRes.error) console.warn('[useSiteData] facilities:', facilitiesRes.error)
   if (servicesRes.error) console.warn('[useSiteData] services:', servicesRes.error)
+  if (diningRes.error) console.warn('[useSiteData] dining:', diningRes.error)
   if (galleryRes.error) console.warn('[useSiteData] gallery_items:', galleryRes.error)
   if (contactsRes.error) console.warn('[useSiteData] contacts:', contactsRes.error)
 
   return {
     settings,
+    accommodations: accommodationsRes.items,
     facilities: facilitiesRes.items,
     services: servicesRes.items,
+    dining: diningRes.items,
     gallery: galleryRes.items,
     contacts: contactsRes.items,
   }
@@ -126,8 +153,10 @@ async function fetchSiteData(): Promise<SiteData> {
 
 const emptyData = (): SiteData => ({
   settings: emptySettings(),
+  accommodations: [],
   facilities: [],
   services: [],
+  dining: [],
   gallery: [],
   contacts: [],
 })
@@ -167,10 +196,16 @@ export function useSiteData(): SiteDataState {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'site_settings' }, () => {
         void refresh()
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'accommodations' }, () => {
+        void refresh()
+      })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'facilities' }, () => {
         void refresh()
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'services' }, () => {
+        void refresh()
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'dining' }, () => {
         void refresh()
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery_items' }, () => {

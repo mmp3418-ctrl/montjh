@@ -5,8 +5,6 @@ import SafeImage from '../components/SafeImage'
 import SectionHeading from '../components/SectionHeading'
 import { useLanguage } from '../context/LanguageContext'
 import { useSite } from '../context/SiteDataContext'
-import { firstCleanText } from '../utils/displayText'
-import { pickLocale } from '../utils/locale'
 
 const GalleryPage: FC = () => {
   const { language, t } = useLanguage()
@@ -52,17 +50,7 @@ const GalleryPage: FC = () => {
     }
   }, [lightboxIndex, closeLightbox, language, showNext, showPrev])
 
-  const resolveCaption = (item: (typeof cards)[number]): string | null =>
-    firstCleanText(
-      item.title,
-      pickLocale(language, item.title_ar, item.title_en),
-      item.category,
-      item.category_en,
-      item.category_ar,
-    )
-
   const active = lightboxIndex != null ? cards[lightboxIndex] : null
-  const activeCaption = active ? resolveCaption(active) : null
   const photoFallback = language === 'ar' ? 'صورة' : 'Photo'
 
   return (
@@ -77,8 +65,7 @@ const GalleryPage: FC = () => {
         ) : (
           <ul className="cards-grid mt-10 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {cards.map((item, index) => {
-              const caption = resolveCaption(item)
-              const altText = caption || `${photoFallback} ${index + 1}`
+              const altText = `${photoFallback} ${index + 1}`
               return (
                 <li key={item.id}>
                   <button
@@ -100,11 +87,6 @@ const GalleryPage: FC = () => {
                         }
                       />
                     </span>
-                    {caption ? (
-                      <span className="block truncate px-3 py-2 text-xs font-semibold text-[var(--text-secondary)]">
-                        {caption}
-                      </span>
-                    ) : null}
                   </button>
                 </li>
               )
@@ -164,14 +146,11 @@ const GalleryPage: FC = () => {
             <div className="relative aspect-[16/10] w-full">
               <SafeImage
                 src={active.image_url}
-                alt={activeCaption || `${photoFallback} ${lightboxIndex + 1}`}
+                alt={`${photoFallback} ${lightboxIndex + 1}`}
                 className="h-full w-full object-contain"
               />
             </div>
-            <div className="flex items-center justify-between gap-3 px-4 py-3 text-sm text-white/85">
-              <p className="truncate font-semibold">
-                {activeCaption || `${photoFallback} ${lightboxIndex + 1}`}
-              </p>
+            <div className="flex items-center justify-end px-4 py-3 text-sm text-white/85">
               <p className="shrink-0 font-display text-xs tracking-wide text-sky">
                 {lightboxIndex + 1} / {cards.length}
               </p>

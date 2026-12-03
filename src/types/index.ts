@@ -1,7 +1,15 @@
 export type ThemeMode = 'dark' | 'light'
 export type Language = 'ar' | 'en'
 
-export type NavLabelKey = 'home' | 'facilities' | 'services' | 'gallery' | 'contact'
+export type NavLabelKey =
+  | 'home'
+  | 'about'
+  | 'accommodation'
+  | 'facilities'
+  | 'services'
+  | 'dining'
+  | 'gallery'
+  | 'contact'
 
 export interface NavItem {
   id: NavLabelKey
@@ -20,8 +28,10 @@ export interface ContactFormData {
 export type ContactFormErrors = Partial<Record<keyof ContactFormData, string>>
 
 export type {
+  AccommodationRow,
   ContactMessage,
   ContactMessageInsert,
+  DiningRow,
   FacilityRow,
   GalleryItem,
   ManagementContact,

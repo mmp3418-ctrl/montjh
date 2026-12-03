@@ -28,8 +28,11 @@ export function emptySettings(id: string | number = 1): SiteSettings {
     hero_image_url: null,
     about_title_ar: null,
     about_title_en: null,
+    about_subtitle_ar: null,
+    about_subtitle_en: null,
     about_text_ar: null,
     about_text_en: null,
+    about_image_url: null,
     main_heading_ar: null,
     main_heading_en: null,
     complex_overview_ar: null,
@@ -72,8 +75,7 @@ export function mergeSettings(
   const aboutTitleEn = coalesceDb(row.about_title_en, row.main_heading_en)
   const aboutTextAr = coalesceDb(row.about_text_ar, coalesceDb(row.about_ar, row.complex_overview_ar))
   const aboutTextEn = coalesceDb(row.about_text_en, coalesceDb(row.about_en, row.complex_overview_en))
-  const heroBg =
-    textOrNull(row.hero_bg_url) ?? textOrNull(row.hero_image_url)
+  const heroBg = textOrNull(row.hero_bg_url) ?? textOrNull(row.hero_image_url)
 
   return {
     id: row.id ?? base.id,
@@ -87,8 +89,11 @@ export function mergeSettings(
     hero_image_url: heroBg,
     about_title_ar: aboutTitleAr,
     about_title_en: aboutTitleEn,
+    about_subtitle_ar: textOrNull(row.about_subtitle_ar),
+    about_subtitle_en: textOrNull(row.about_subtitle_en),
     about_text_ar: aboutTextAr,
     about_text_en: aboutTextEn,
+    about_image_url: textOrNull(row.about_image_url),
     main_heading_ar: aboutTitleAr,
     main_heading_en: aboutTitleEn,
     complex_overview_ar: aboutTextAr,

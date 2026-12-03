@@ -70,7 +70,7 @@ const Hero: FC = () => {
 
           <div className="mt-8 flex w-full flex-col gap-3 sm:mt-10 sm:w-auto sm:flex-row sm:items-center">
             <Link
-              to="/facilities"
+              to="/about"
               className="btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold sm:w-auto"
             >
               {t.homeCta.ctaPrimary}

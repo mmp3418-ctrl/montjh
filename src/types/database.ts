@@ -12,8 +12,11 @@ export interface SiteSettings {
   hero_image_url: string | null
   about_title_ar: string | null
   about_title_en: string | null
+  about_subtitle_ar: string | null
+  about_subtitle_en: string | null
   about_text_ar: string | null
   about_text_en: string | null
+  about_image_url: string | null
   /** Legacy aliases mapped from about_* when present */
   main_heading_ar: string | null
   main_heading_en: string | null
@@ -67,6 +70,39 @@ export interface FacilityRow {
   description_en: string | null
   icon: string | null
   icon_name: string | null
+  image_url: string | null
+  is_active?: boolean | null
+  sort_order: number
+  created_at: string
+}
+
+export interface AccommodationRow {
+  id: string
+  title_ar: string
+  title_en: string
+  description_ar: string | null
+  description_en: string | null
+  category_ar: string | null
+  category_en: string | null
+  capacity: number | string | null
+  price_info_ar: string | null
+  price_info_en: string | null
+  image_url: string | null
+  is_active?: boolean | null
+  sort_order: number
+  created_at: string
+}
+
+export interface DiningRow {
+  id: string
+  name_ar: string
+  name_en: string
+  description_ar: string | null
+  description_en: string | null
+  cuisine_ar: string | null
+  cuisine_en: string | null
+  hours_ar: string | null
+  hours_en: string | null
   image_url: string | null
   is_active?: boolean | null
   sort_order: number

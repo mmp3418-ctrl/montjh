@@ -30,7 +30,7 @@ const Navbar: FC = () => {
   const closeMenu = (): void => setIsOpen(false)
 
   const linkClass = ({ isActive }: { isActive: boolean }): string =>
-    `rounded-xl px-2.5 py-2.5 text-sm font-medium transition 2xl:px-3.5 ${
+    `rounded-xl px-2 py-2 text-[0.8rem] font-medium transition whitespace-nowrap ${
       isActive
         ? 'bg-[var(--glass-bg)] text-sky'
         : 'text-[var(--text-secondary)] hover:bg-[var(--glass-bg)] hover:text-sky'
@@ -49,7 +49,7 @@ const Navbar: FC = () => {
             <BrandLogo compact />
           </Link>
 
-          <ul className="hidden items-center gap-0.5 xl:flex">
+          <ul className="hidden max-w-[58vw] flex-wrap items-center justify-end gap-0.5 2xl:flex">
             {navItems.map((item) => (
               <li key={item.id}>
                 <NavLink to={item.path} end={item.path === '/'} className={linkClass}>
@@ -74,7 +74,7 @@ const Navbar: FC = () => {
 
             <button
               type="button"
-              className="nav-control touch-target inline-flex items-center justify-center rounded-xl text-[var(--text-primary)] transition hover:border-[var(--glass-border-hover)] xl:hidden"
+              className="nav-control touch-target inline-flex items-center justify-center rounded-xl text-[var(--text-primary)] transition hover:border-[var(--glass-border-hover)] 2xl:hidden"
               aria-expanded={isOpen}
               aria-controls={drawerId}
               aria-label={isOpen ? t.nav.closeMenu : t.nav.openMenu}
@@ -87,7 +87,7 @@ const Navbar: FC = () => {
       </header>
 
       {isOpen ? (
-        <div className="fixed inset-0 z-40 xl:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-40 2xl:hidden" role="dialog" aria-modal="true">
           <button
             type="button"
             className="absolute inset-0 bg-[var(--bg-deep)]/65 backdrop-blur-sm"

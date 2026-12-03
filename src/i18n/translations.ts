@@ -4,8 +4,11 @@ import type { Language } from '../types'
 export interface Dictionary {
   nav: {
     home: string
+    about: string
+    accommodation: string
     facilities: string
     services: string
+    dining: string
     gallery: string
     contact: string
     cta: string
@@ -20,27 +23,35 @@ export interface Dictionary {
   home: {
     highlightsEyebrow: string
     highlightsTitle: string
-    facilitiesBlurb: string
-    servicesBlurb: string
     itemsLabel: string
   }
   about: {
     eyebrow: string
     title: string
+    vision: string
+    mission: string
+  }
+  accommodation: {
+    eyebrow: string
+    title: string
+    capacity: string
   }
   amenities: {
     eyebrow: string
     title: string
-    description: string
   }
   services: {
     eyebrow: string
     title: string
   }
+  dining: {
+    eyebrow: string
+    title: string
+    hours: string
+  }
   gallery: {
     eyebrow: string
     title: string
-    all: string
     prev: string
     next: string
   }
@@ -96,44 +107,54 @@ export const translations: Record<Language, Dictionary> = {
   ar: {
     nav: {
       home: 'الرئيسية',
-      facilities: 'المرافق الترفيهية',
-      services: 'الخدمات',
+      about: 'من نحن',
+      accommodation: 'الإقامة',
+      facilities: 'المرافق والترفيه',
+      services: 'خدماتنا',
+      dining: 'المطاعم',
       gallery: 'معرض الصور',
-      contact: 'التواصل',
+      contact: 'تواصل معنا',
       cta: 'تواصل معنا',
       openMenu: 'فتح القائمة',
       closeMenu: 'إغلاق القائمة',
       menuLabel: 'القائمة',
     },
     homeCta: {
-      ctaPrimary: 'استكشف المرافق',
+      ctaPrimary: 'تعرّف علينا',
       ctaSecondary: 'تواصل معنا',
     },
     home: {
       highlightsEyebrow: 'اكتشف المزيد',
-      highlightsTitle: 'المرافق والخدمات في لمحة',
-      facilitiesBlurb: 'استعرض المرافق الترفيهية والرياضية المتوفرة في المجمع.',
-      servicesBlurb: 'تعرّف على الخدمات المتاحة لراحتكم وضيافتكم.',
+      highlightsTitle: 'استكشف أقسام الموقع',
       itemsLabel: 'عنصر',
     },
     about: {
-      eyebrow: 'المجمع السكني',
-      title: 'وصف المرافق والخدمات',
+      eyebrow: 'من نحن',
+      title: 'عن Garden City LLC.',
+      vision: 'الرؤية',
+      mission: 'الرسالة',
+    },
+    accommodation: {
+      eyebrow: 'الإقامة',
+      title: 'خيارات الإقامة',
+      capacity: 'السعة',
     },
     amenities: {
-      eyebrow: 'المرافق الترفيهية',
-      title: 'المرافق الترفيهية',
-      description:
-        'مجموعة متكاملة من المرافق التي تخدم الراحة والضيافة والحياة اليومية في Garden City LLC.',
+      eyebrow: 'المرافق',
+      title: 'المرافق والترفيه',
     },
     services: {
       eyebrow: 'الخدمات',
-      title: 'الخدمات المتوفرة',
+      title: 'خدماتنا',
+    },
+    dining: {
+      eyebrow: 'المطاعم',
+      title: 'المطاعم والضيافة',
+      hours: 'ساعات العمل',
     },
     gallery: {
       eyebrow: 'معرض الصور',
       title: 'معرض الصور',
-      all: 'الكل',
       prev: 'الصورة السابقة',
       next: 'الصورة التالية',
     },
@@ -187,50 +208,60 @@ export const translations: Record<Language, Dictionary> = {
   en: {
     nav: {
       home: 'Home',
-      facilities: 'Recreational Facilities',
-      services: 'Services',
-      gallery: 'Photo Gallery',
-      contact: 'Contact',
+      about: 'About Us',
+      accommodation: 'Accommodation',
+      facilities: 'Facilities & Amenities',
+      services: 'Our Services',
+      dining: 'Dining',
+      gallery: 'Gallery',
+      contact: 'Contact Us',
       cta: 'Contact Us',
       openMenu: 'Open menu',
       closeMenu: 'Close menu',
       menuLabel: 'Menu',
     },
     homeCta: {
-      ctaPrimary: 'Explore Facilities',
+      ctaPrimary: 'About Us',
       ctaSecondary: 'Contact Us',
     },
     home: {
       highlightsEyebrow: 'Discover more',
-      highlightsTitle: 'Facilities & services at a glance',
-      facilitiesBlurb: 'Browse recreational and sports facilities across the complex.',
-      servicesBlurb: 'Explore hospitality and support services available on site.',
+      highlightsTitle: 'Explore our sections',
       itemsLabel: 'items',
     },
     about: {
-      eyebrow: 'Residential Complex',
-      title: 'Facilities & Services Overview',
+      eyebrow: 'About Us',
+      title: 'About Garden City LLC.',
+      vision: 'Vision',
+      mission: 'Mission',
+    },
+    accommodation: {
+      eyebrow: 'Accommodation',
+      title: 'Stay with us',
+      capacity: 'Capacity',
     },
     amenities: {
-      eyebrow: 'Recreational Facilities',
-      title: 'Recreational Facilities',
-      description:
-        'A complete set of amenities supporting comfort, hospitality, and daily living at Garden City LLC.',
+      eyebrow: 'Facilities',
+      title: 'Facilities & Amenities',
     },
     services: {
       eyebrow: 'Services',
-      title: 'Available Services',
+      title: 'Our Services',
+    },
+    dining: {
+      eyebrow: 'Dining',
+      title: 'Dining & Hospitality',
+      hours: 'Hours',
     },
     gallery: {
       eyebrow: 'Gallery',
       title: 'Photo Gallery',
-      all: 'All',
       prev: 'Previous photo',
       next: 'Next photo',
     },
     contact: {
       eyebrow: 'Contact',
-      title: 'Get in touch',
+      title: 'Contact Us',
       formTitle: 'Send a message',
       formName: 'Full name',
       formEmail: 'Email',
